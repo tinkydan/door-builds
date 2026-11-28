@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28 15:53",
+  "updatedAt": "2026-11-28 16:02",
   "builds": [
     {
       "id": "DOOR-2026-010",
@@ -684,12 +684,12 @@
     {
       "id": "DOOR-2026-014",
       "name": "Wifi Chicken Door #014",
-      "macAddress": "",
+      "macAddress": "08:92:72:6B:9E:D8",
       "hwVersion": "V1.07",
       "fwVersion": "V1.008",
       "status": "In Assembly",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 07:17",
+      "updatedAt": "2026-11-28 16:02",
       "calibration": {
         "station": "Corner Office-Bin1",
         "technician": "",
@@ -706,7 +706,16 @@
         }
       ],
       "photos": [],
-      "logs": [],
+      "logs": [
+        {
+          "id": "l_1795899727153",
+          "timestamp": "2026-11-28 16:02",
+          "level": "ERROR",
+          "subsystem": "HARDWARE",
+          "message": "Resetting after GPS self test",
+          "fw": "V1.008"
+        }
+      ],
       "issues": [],
       "notes": []
     },
