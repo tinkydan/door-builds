@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28 16:02",
+  "updatedAt": "2026-11-28 16:04",
   "builds": [
     {
       "id": "DOOR-2026-010",
@@ -727,7 +727,7 @@
       "fwVersion": "V1.008",
       "status": "In Assembly",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 07:17",
+      "updatedAt": "2026-11-28 16:04",
       "calibration": {
         "station": "Corner Office-Bin1",
         "technician": "",
@@ -744,7 +744,16 @@
         }
       ],
       "photos": [],
-      "logs": [],
+      "logs": [
+        {
+          "id": "l_1795899855710",
+          "timestamp": "2026-11-28 16:04",
+          "level": "ERROR",
+          "subsystem": "HARDWARE",
+          "message": "Will not connect to serial",
+          "fw": "V1.008"
+        }
+      ],
       "issues": [],
       "notes": []
     },
