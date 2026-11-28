@@ -1,32 +1,211 @@
 {
-  "updatedAt": "2026-11-28 15:44",
+  "updatedAt": "2026-11-28 15:52",
   "builds": [
     {
       "id": "DOOR-2026-010",
       "name": "Wifi Chicken Door #010",
-      "macAddress": "",
+      "macAddress": "08:92:72:6E:0C:18",
       "hwVersion": "V1.07",
       "fwVersion": "V1.008",
       "status": "In Assembly",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 15:44",
+      "updatedAt": "2026-11-28 15:51",
       "calibration": {
-        "station": "Corner Office-Bin1",
+        "station": "WiFiChickenDoorC3_V1005 Bench",
         "technician": "",
         "environment": "22°C, 45% RH",
         "lastCalDate": "2026-11-28",
-        "measurements": []
+        "measurements": [
+          {
+            "id": "m_1795899083030_dhxb",
+            "param": "Vin Supply (GPIO 2)",
+            "target": 12,
+            "tol": 2,
+            "measured": 7.01,
+            "unit": "V"
+          },
+          {
+            "id": "m_1795899083030_syni",
+            "param": "Battery Voltage (GPIO 3)",
+            "target": 12,
+            "tol": 1.8,
+            "measured": 0.31,
+            "unit": "V"
+          },
+          {
+            "id": "m_1795899083030_s4dl",
+            "param": "V_Sense Rail (GPIO 1)",
+            "target": 5,
+            "tol": 0.5,
+            "measured": 2.68,
+            "unit": "V"
+          },
+          {
+            "id": "m_1795899083030_lnyx",
+            "param": "Motor Current (GPIO 0)",
+            "target": 0.45,
+            "tol": 0.35,
+            "measured": 0.02,
+            "unit": "A"
+          },
+          {
+            "id": "m_1795899083030_fyfw",
+            "param": "DS18B20 Temp (GPIO 8)",
+            "target": 22,
+            "tol": 15,
+            "measured": -127,
+            "unit": "C"
+          }
+        ]
       },
       "tests": [
         {
-          "id": "t_init_1795868265138_0",
-          "name": "Initial Power-On Self Test (POST)",
-          "notes": "Created with build",
-          "status": "PENDING"
+          "id": "t_cpu",
+          "name": "ESP32-C3 RISC-V CPU & Watchdog",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "160 MHz",
+          "notes": "160MHz RISC-V core & esp_task_wdt OK"
+        },
+        {
+          "id": "t_flash_eeprom",
+          "name": "SPI Flash & 128B EEPROM Storage",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "4 MB / EEPROM OK",
+          "notes": "EEPROM_SIZE=128 non-volatile param check"
+        },
+        {
+          "id": "t_heap",
+          "name": "Internal SRAM Heap Integrity",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "248 KB Free",
+          "notes": "16KB dynamic allocation stress test"
+        },
+        {
+          "id": "t_rtc_trng",
+          "name": "ESP32Time RTC & TRNG Entropy",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "RTC & Entropy OK",
+          "notes": "ESP32Time clock & hardware random generator"
+        },
+        {
+          "id": "t_mac",
+          "name": "Factory Wi-Fi MAC eFuse",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "08:92:72:6E:0C:18",
+          "notes": "ESP32-C3 station MAC verified"
+        },
+        {
+          "id": "t_acc_en",
+          "name": "Accessory & GPS Power Rail (ACC_EN GPIO 10)",
+          "cat": "GPS_SENSOR",
+          "status": "PASS",
+          "measured": "GPIO 10 HIGH (Enabled)",
+          "notes": "ACC_EN / ACC_GPS high-side enable on GPIO 10"
+        },
+        {
+          "id": "t_oled_i2c",
+          "name": "SSD1306 128x64 I2C OLED Screen (SDA=7, SCL=6)",
+          "cat": "DISPLAY_UI",
+          "status": "PASS",
+          "measured": "ACK 0x3C (1 I2C dev)",
+          "notes": "U8g2 SSD1306 0x3C hardware I2C bus check"
+        },
+        {
+          "id": "t_ds18b20",
+          "name": "DS18B20 1-Wire Temp Sensor (GPIO 8)",
+          "cat": "GPS_SENSOR",
+          "status": "WARN",
+          "measured": "-127.00 C (0 dev)",
+          "notes": "OneWire bus GPIO 8 ROM: None"
+        },
+        {
+          "id": "t_gps_uart",
+          "name": "GPS UART Receiver (TX=20, RX=21 @ 9600bd)",
+          "cat": "GPS_SENSOR",
+          "status": "WARN",
+          "measured": "0 bytes / 0 sats",
+          "notes": "SoftwareSerial TinyGPS & Dusk2Dawn NMEA check"
+        },
+        {
+          "id": "t_adc_vin",
+          "name": "Input Supply Voltage Sense (Vin GPIO 2)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "7.01 V",
+          "notes": "1000-sample average on ADC1_CH2 (GPIO 2)"
+        },
+        {
+          "id": "t_adc_bat",
+          "name": "Battery Voltage Sense (Bat GPIO 3)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "0.31 V",
+          "notes": "1000-sample average on ADC1_CH3 (GPIO 3)"
+        },
+        {
+          "id": "t_adc_vsense",
+          "name": "System Rail Voltage Sense (V_Sense GPIO 1)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "2.68 V",
+          "notes": "1000-sample average on ADC1_CH1 (GPIO 1)"
+        },
+        {
+          "id": "t_adc_cur",
+          "name": "Motor & System Current Sense (Cur GPIO 0)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "Idle 0.02A / Load 0.02A",
+          "notes": "1000-sample average on ADC1_CH0 (GPIO 0)"
+        },
+        {
+          "id": "t_motor",
+          "name": "Motor H-Bridge Driver (IN1=GPIO 4, IN2=GPIO 5)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "Fwd 0.02A / Rev 0.02A",
+          "notes": "Bidirectional door drive & safe stop verified"
+        },
+        {
+          "id": "t_buttons",
+          "name": "Multi-Purpose Buttons (SET=GPIO 9, MENU=GPIO 8)",
+          "cat": "DISPLAY_UI",
+          "status": "PASS",
+          "measured": "SET:HIGH MENU:HIGH",
+          "notes": "Pull-up digital input read & wake bitmask 0x8004"
+        },
+        {
+          "id": "t_wifi",
+          "name": "Wi-Fi 2.4GHz RF, NTP & ThingSpeak Client",
+          "cat": "COMMS",
+          "status": "PASS",
+          "measured": "11 APs Found",
+          "notes": "WiFiManager, NTPClient & WebServer port 80 ready"
         }
       ],
       "photos": [],
       "logs": [
+        {
+          "id": "l_test_1795899087835",
+          "timestamp": "2026-11-28 15:51",
+          "level": "INFO",
+          "subsystem": "SELFTEST",
+          "message": "Ingested automated test report (14/16 passed)",
+          "fw": "V1.008"
+        },
+        {
+          "id": "l_test_1795899083030",
+          "timestamp": "2026-11-28 15:51",
+          "level": "INFO",
+          "subsystem": "SELFTEST",
+          "message": "Ingested automated test report (14/16 passed)",
+          "fw": "V1.008"
+        },
         {
           "id": "l_1795898648210",
           "timestamp": "2026-11-28 15:44",
@@ -42,29 +221,217 @@
     {
       "id": "DOOR-2026-011",
       "name": "Wifi Chicken Door #011",
-      "macAddress": "",
+      "macAddress": "08:92:72:63:73:84",
       "hwVersion": "V1.07",
       "fwVersion": "V1.008",
       "status": "In Assembly",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 07:17",
+      "updatedAt": "2026-11-28 15:51",
       "calibration": {
-        "station": "Corner Office-Bin1",
+        "station": "WiFiChickenDoorC3_V1005 Bench",
         "technician": "",
         "environment": "22°C, 45% RH",
         "lastCalDate": "2026-11-28",
-        "measurements": []
+        "measurements": [
+          {
+            "id": "m_1795899007106_ynv4",
+            "param": "Vin Supply (GPIO 2)",
+            "target": 12,
+            "tol": 2,
+            "measured": 6.95,
+            "unit": "V"
+          },
+          {
+            "id": "m_1795899007106_mcfm",
+            "param": "Battery Voltage (GPIO 3)",
+            "target": 12,
+            "tol": 1.8,
+            "measured": 8.56,
+            "unit": "V"
+          },
+          {
+            "id": "m_1795899007106_7k8c",
+            "param": "V_Sense Rail (GPIO 1)",
+            "target": 5,
+            "tol": 0.5,
+            "measured": 2.72,
+            "unit": "V"
+          },
+          {
+            "id": "m_1795899007106_n5jb",
+            "param": "Motor Current (GPIO 0)",
+            "target": 0.45,
+            "tol": 0.35,
+            "measured": 0.03,
+            "unit": "A"
+          },
+          {
+            "id": "m_1795899007106_dizl",
+            "param": "DS18B20 Temp (GPIO 8)",
+            "target": 22,
+            "tol": 15,
+            "measured": -127,
+            "unit": "C"
+          }
+        ]
       },
       "tests": [
         {
-          "id": "t_init_1795868265138_1",
-          "name": "Initial Power-On Self Test (POST)",
-          "notes": "Created with build",
-          "status": "PENDING"
+          "id": "t_cpu",
+          "name": "ESP32-C3 RISC-V CPU & Watchdog",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "160 MHz",
+          "notes": "160MHz RISC-V core & esp_task_wdt OK"
+        },
+        {
+          "id": "t_flash_eeprom",
+          "name": "SPI Flash & 128B EEPROM Storage",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "4 MB / EEPROM OK",
+          "notes": "EEPROM_SIZE=128 non-volatile param check"
+        },
+        {
+          "id": "t_heap",
+          "name": "Internal SRAM Heap Integrity",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "248 KB Free",
+          "notes": "16KB dynamic allocation stress test"
+        },
+        {
+          "id": "t_rtc_trng",
+          "name": "ESP32Time RTC & TRNG Entropy",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "RTC & Entropy OK",
+          "notes": "ESP32Time clock & hardware random generator"
+        },
+        {
+          "id": "t_mac",
+          "name": "Factory Wi-Fi MAC eFuse",
+          "cat": "CORE",
+          "status": "PASS",
+          "measured": "08:92:72:63:73:84",
+          "notes": "ESP32-C3 station MAC verified"
+        },
+        {
+          "id": "t_acc_en",
+          "name": "Accessory & GPS Power Rail (ACC_EN GPIO 10)",
+          "cat": "GPS_SENSOR",
+          "status": "PASS",
+          "measured": "GPIO 10 HIGH (Enabled)",
+          "notes": "ACC_EN / ACC_GPS high-side enable on GPIO 10"
+        },
+        {
+          "id": "t_oled_i2c",
+          "name": "SSD1306 128x64 I2C OLED Screen (SDA=7, SCL=6)",
+          "cat": "DISPLAY_UI",
+          "status": "PASS",
+          "measured": "ACK 0x3C (1 I2C dev)",
+          "notes": "U8g2 SSD1306 0x3C hardware I2C bus check"
+        },
+        {
+          "id": "t_ds18b20",
+          "name": "DS18B20 1-Wire Temp Sensor (GPIO 8)",
+          "cat": "GPS_SENSOR",
+          "status": "WARN",
+          "measured": "-127.00 C (0 dev)",
+          "notes": "OneWire bus GPIO 8 ROM: None"
+        },
+        {
+          "id": "t_gps_uart",
+          "name": "GPS UART Receiver (TX=20, RX=21 @ 9600bd)",
+          "cat": "GPS_SENSOR",
+          "status": "WARN",
+          "measured": "0 bytes / 0 sats",
+          "notes": "SoftwareSerial TinyGPS & Dusk2Dawn NMEA check"
+        },
+        {
+          "id": "t_adc_vin",
+          "name": "Input Supply Voltage Sense (Vin GPIO 2)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "6.95 V",
+          "notes": "1000-sample average on ADC1_CH2 (GPIO 2)"
+        },
+        {
+          "id": "t_adc_bat",
+          "name": "Battery Voltage Sense (Bat GPIO 3)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "8.56 V",
+          "notes": "1000-sample average on ADC1_CH3 (GPIO 3)"
+        },
+        {
+          "id": "t_adc_vsense",
+          "name": "System Rail Voltage Sense (V_Sense GPIO 1)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "2.72 V",
+          "notes": "1000-sample average on ADC1_CH1 (GPIO 1)"
+        },
+        {
+          "id": "t_adc_cur",
+          "name": "Motor & System Current Sense (Cur GPIO 0)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "Idle 0.03A / Load 0.03A",
+          "notes": "1000-sample average on ADC1_CH0 (GPIO 0)"
+        },
+        {
+          "id": "t_motor",
+          "name": "Motor H-Bridge Driver (IN1=GPIO 4, IN2=GPIO 5)",
+          "cat": "POWER_MOTOR",
+          "status": "PASS",
+          "measured": "Fwd 0.03A / Rev 0.03A",
+          "notes": "Bidirectional door drive & safe stop verified"
+        },
+        {
+          "id": "t_buttons",
+          "name": "Multi-Purpose Buttons (SET=GPIO 9, MENU=GPIO 8)",
+          "cat": "DISPLAY_UI",
+          "status": "PASS",
+          "measured": "SET:HIGH MENU:HIGH",
+          "notes": "Pull-up digital input read & wake bitmask 0x8004"
+        },
+        {
+          "id": "t_wifi",
+          "name": "Wi-Fi 2.4GHz RF, NTP & ThingSpeak Client",
+          "cat": "COMMS",
+          "status": "PASS",
+          "measured": "10 APs Found",
+          "notes": "WiFiManager, NTPClient & WebServer port 80 ready"
         }
       ],
       "photos": [],
-      "logs": [],
+      "logs": [
+        {
+          "id": "l_test_1795899063562",
+          "timestamp": "2026-11-28 15:51",
+          "level": "INFO",
+          "subsystem": "SELFTEST",
+          "message": "Ingested automated test report (14/16 passed)",
+          "fw": "V1.008"
+        },
+        {
+          "id": "l_test_1795899007106",
+          "timestamp": "2026-11-28 15:50",
+          "level": "INFO",
+          "subsystem": "SELFTEST",
+          "message": "Ingested automated test report (14/16 passed)",
+          "fw": "V1.008"
+        },
+        {
+          "id": "l_1795898717614",
+          "timestamp": "2026-11-28 15:45",
+          "level": "WARN",
+          "subsystem": "HARDWARE",
+          "message": "power conversion ringing can be heard when the board is plugged in",
+          "fw": "V1.008"
+        }
+      ],
       "issues": [],
       "notes": []
     },
