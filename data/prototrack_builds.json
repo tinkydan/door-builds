@@ -1,6 +1,296 @@
 {
-  "updatedAt": "2026-10-23 20:46",
+  "updatedAt": "2026-11-28 07:44",
   "builds": [
+    {
+      "id": "DOOR-2026-010",
+      "name": "Wifi Chicken Door #010",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_0",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-011",
+      "name": "Wifi Chicken Door #011",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_1",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-012",
+      "name": "Wifi Chicken Door #012",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_2",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-013",
+      "name": "Wifi Chicken Door #013",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_3",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-014",
+      "name": "Wifi Chicken Door #014",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_4",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-015",
+      "name": "Wifi Chicken Door #015",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_5",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-016",
+      "name": "Wifi Chicken Door #016",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_6",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-017",
+      "name": "Wifi Chicken Door #017",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_7",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-018",
+      "name": "Wifi Chicken Door #018",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_8",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
+    {
+      "id": "DOOR-2026-019",
+      "name": "Wifi Chicken Door #019",
+      "macAddress": "",
+      "hwVersion": "V1.07",
+      "fwVersion": "V1.008",
+      "status": "In Assembly",
+      "location": "Corner Office-Bin1",
+      "updatedAt": "2026-11-28 07:17",
+      "calibration": {
+        "station": "Corner Office-Bin1",
+        "technician": "",
+        "environment": "22°C, 45% RH",
+        "lastCalDate": "2026-11-28",
+        "measurements": []
+      },
+      "tests": [
+        {
+          "id": "t_init_1795868265138_9",
+          "name": "Initial Power-On Self Test (POST)",
+          "notes": "Created with build",
+          "status": "PENDING"
+        }
+      ],
+      "photos": [],
+      "logs": [],
+      "issues": [],
+      "notes": []
+    },
     {
       "id": "DOOR-005-001",
       "name": "Door Controller #001",
@@ -78,35 +368,6 @@
       "tests": [
         {
           "id": "t_init_1792714909240_2",
-          "name": "Initial Power-On Self Test (POST)",
-          "notes": "Created with build",
-          "status": "PENDING"
-        }
-      ],
-      "photos": [],
-      "logs": [],
-      "issues": [],
-      "notes": []
-    },
-    {
-      "id": "DOOR-005-004",
-      "name": "Door Controller #004",
-      "macAddress": "",
-      "hwVersion": "V1.05",
-      "fwVersion": "1.008",
-      "status": "Testing",
-      "location": "Lab A - Calibration Bench 1",
-      "updatedAt": "2026-10-22 20:21",
-      "calibration": {
-        "station": "Lab A - Calibration Bench 1",
-        "technician": "",
-        "environment": "22°C, 45% RH",
-        "lastCalDate": "2026-10-23",
-        "measurements": []
-      },
-      "tests": [
-        {
-          "id": "t_init_1792714909240_3",
           "name": "Initial Power-On Self Test (POST)",
           "notes": "Created with build",
           "status": "PENDING"
