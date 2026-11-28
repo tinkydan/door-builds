@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28 16:13",
+  "updatedAt": "2026-11-28 16:15",
   "builds": [
     {
       "id": "DOOR-2026-010",
@@ -1227,9 +1227,9 @@
       "macAddress": "",
       "hwVersion": "V1.07",
       "fwVersion": "V1.008",
-      "status": "In Assembly",
+      "status": "Scrap",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 07:17",
+      "updatedAt": "2026-11-28 16:15",
       "calibration": {
         "station": "Corner Office-Bin1",
         "technician": "",
@@ -1246,7 +1246,16 @@
         }
       ],
       "photos": [],
-      "logs": [],
+      "logs": [
+        {
+          "id": "l_1795900537533",
+          "timestamp": "2026-11-28 16:15",
+          "level": "ERROR",
+          "subsystem": "HARDWARE",
+          "message": "Sort under esp32, removed from board",
+          "fw": "V1.008"
+        }
+      ],
       "issues": [],
       "notes": []
     },
