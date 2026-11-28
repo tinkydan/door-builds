@@ -85,6 +85,10 @@
       height: auto !important;
       margin: 0 auto;
       display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
   </style>
 </head>
@@ -254,6 +258,8 @@
               <option value="6">6/row</option>
               <option value="7">7/row</option>
               <option value="8">8/row</option>
+              <option value="9">9/row</option>
+              <option value="10">10/row</option>
             </select>
             <button id="btn-print-filtered-qrs" type="button" class="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 transition" title="Open QR Sheet Generator & Label Printer">
               <i class="fa-solid fa-print mr-1"></i>QR Sheet
@@ -1003,6 +1009,8 @@
                 <option value="6">6 per row</option>
                 <option value="7">7 per row</option>
                 <option value="8">8 per row</option>
+                <option value="9">9 per row</option>
+                <option value="10">10 per row</option>
               </select>
             </div>
           </div>
@@ -1036,7 +1044,7 @@
               <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Batch &amp; QR Sheet Preview</span>
               <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-[11px]">
                 <button id="btn-batch-prev-mode-qr" type="button" class="px-2.5 py-0.5 rounded-md font-semibold bg-teal-500 text-slate-950 transition">
-                  <i class="fa-solid fa-qrcode mr-1"></i>Live QR Grid (1–8/row)
+                  <i class="fa-solid fa-qrcode mr-1"></i>Live QR Grid (1–10/row)
                 </button>
                 <button id="btn-batch-prev-mode-table" type="button" class="px-2.5 py-0.5 rounded-md font-semibold text-slate-400 hover:text-white transition">
                   <i class="fa-solid fa-table-list mr-1"></i>Table List
@@ -1054,6 +1062,8 @@
                 <option value="6">6 per row</option>
                 <option value="7">7 per row</option>
                 <option value="8">8 per row</option>
+                <option value="9">9 per row</option>
+                <option value="10">10 per row</option>
               </select>
               <span id="batch-preview-summary" class="font-mono text-[11px] text-teal-300">0 boards ready</span>
             </div>
@@ -1101,6 +1111,8 @@
               <option value="6">6 per row</option>
               <option value="7">7 per row</option>
               <option value="8">8 per row</option>
+              <option value="9">9 per row</option>
+              <option value="10">10 per row</option>
             </select>
           </div>
           <button id="btn-cancel-batch-build" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Cancel</button>
@@ -1155,7 +1167,7 @@
             <i class="fa-solid fa-tag text-cyan-400"></i>
             <span>Printable Prototype QR Label</span>
           </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Choose 1 to 8 labels per row to scale tag size or print multiple copies across a row.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Choose 1 to 10 labels per row to scale tag size or print multiple copies across a row.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label for="single-qr-cols-select" class="text-xs text-slate-400">Columns:</label>
@@ -1168,6 +1180,8 @@
             <option value="6">6 per row</option>
             <option value="7">7 per row</option>
             <option value="8">8 per row</option>
+            <option value="9">9 per row</option>
+            <option value="10">10 per row</option>
           </select>
           <label for="single-qr-copies-input" class="text-xs text-slate-400 ml-1">Copies:</label>
           <input id="single-qr-copies-input" type="number" min="1" max="64" value="1" class="w-16 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 text-center" />
@@ -1227,7 +1241,7 @@
             <span>QR Sheet Generator &amp; Printable Labels</span>
             <span id="batch-qr-count-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">0 labels</span>
           </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Configure 1 to 8 QR codes per row, set copies per board, or generate a sequence of QR tags directly on the sheet.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Configure 1 to 10 QR codes per row, set copies per board, or generate a sequence of QR tags directly on the sheet.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <!-- Quick 1..8 Per Row Pill Selector -->
@@ -1240,6 +1254,8 @@
             <button type="button" data-qr-cols="6" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">6</button>
             <button type="button" data-qr-cols="7" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">7</button>
             <button type="button" data-qr-cols="8" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">8</button>
+            <button type="button" data-qr-cols="9" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">9</button>
+            <button type="button" data-qr-cols="10" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">10</button>
           </div>
           <label for="batch-qr-cols-select" class="text-xs text-slate-400">Columns:</label>
           <select id="batch-qr-cols-select" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-teal-300 font-mono">
@@ -1251,6 +1267,8 @@
             <option value="6">6 per row</option>
             <option value="7">7 per row</option>
             <option value="8">8 per row</option>
+            <option value="9">9 per row</option>
+            <option value="10">10 per row</option>
           </select>
           <label for="batch-qr-copies-input" class="text-xs text-slate-400 ml-1">Copies/ID:</label>
           <input id="batch-qr-copies-input" type="number" min="1" max="64" value="1" class="w-14 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 text-center" />
@@ -1309,7 +1327,7 @@
         <div id="batch-qr-print-area" class="bg-white text-slate-950 rounded-xl p-6">
           <div class="flex items-center justify-between border-b border-slate-300 pb-3 mb-4">
             <div>
-              <div class="text-xs font-mono uppercase tracking-widest text-slate-500 font-bold">PROTOTRACK BATCH HARDWARE QR TAG SHEET</div>
+              <div class="text-xs font-mono uppercase tracking-widest text-slate-500 font-bold">BATCH HARDWARE QR TAG SHEET</div>
               <div id="batch-qr-sheet-subtitle" class="text-xs text-slate-600 font-mono mt-0.5">Generated: --</div>
             </div>
             <div class="text-xs font-mono text-slate-500" id="batch-qr-repo-label">tinkydan/door-builds</div>
@@ -1335,6 +1353,8 @@
               <option value="6">6 per row</option>
               <option value="7">7 per row</option>
               <option value="8">8 per row</option>
+              <option value="9">9 per row</option>
+              <option value="10">10 per row</option>
             </select>
           </div>
           <button id="btn-close-batch-qr-footer" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Close</button>
@@ -3837,7 +3857,7 @@
           inlineGrid.style.setProperty('--qr-cols', String(inlineSpecs.cols));
           inlineGrid.style.gridTemplateColumns = `repeat(${inlineSpecs.cols}, minmax(0, 1fr))`;
           if (candidates.length === 0) {
-            inlineGrid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 font-sans">Enter boards or use the ID Sequence Generator above to preview QR labels at 1 to 8 per row.</div>`;
+            inlineGrid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400 font-sans">Enter boards or use the ID Sequence Generator above to preview QR labels at 1 to 10 per row.</div>`;
           } else {
             const baseUrl = window.location.href.split('?')[0];
             inlineGrid.innerHTML = candidates
@@ -3936,7 +3956,7 @@
       let currentBatchQrTitle = 'Batch QR Label Sheet';
 
       const syncAllQrColSelectors = (cols) => {
-        const val = String(Math.min(8, Math.max(1, parseInt(cols, 10) || 3)));
+        const val = String(Math.min(10, Math.max(1, parseInt(cols, 10) || 3)));
         [
           'batch-qr-cols-select',
           'batch-qr-cols-footer-select',
@@ -3959,25 +3979,29 @@
       const renderQrImageIntoBox = (box, text, qrSize) => {
         if (!box || !window.QRCode) return;
         box.innerHTML = '';
-        new QRCode(box, {
+        const hiResSize = Math.max(512, qrSize * 4);
+        const tempHost = document.createElement('div');
+        new QRCode(tempHost, {
           text,
-          width: qrSize,
-          height: qrSize,
+          width: hiResSize,
+          height: hiResSize,
           colorDark: '#0f172a',
           colorLight: '#ffffff'
         });
-        // Convert canvas to a static PNG <img> immediately so browser print preview never drops canvas bitmaps
-        const canvas = box.querySelector('canvas');
+        // Convert high-res canvas to a static PNG <img> so screen & print stay razor-sharp
+        const canvas = tempHost.querySelector('canvas');
         if (canvas && typeof canvas.toDataURL === 'function') {
           try {
             const dataUrl = canvas.toDataURL('image/png');
-            box.innerHTML = `<img src="${dataUrl}" alt="QR Code" width="${qrSize}" height="${qrSize}" style="width:100%;max-width:${qrSize}px;aspect-ratio:1/1;height:auto;margin:0 auto;display:block;" />`;
+            box.innerHTML = `<img src="${dataUrl}" alt="QR Code" width="${qrSize}" height="${qrSize}" style="width:100%;max-width:${qrSize}px;aspect-ratio:1/1;height:auto;margin:0 auto;display:block;image-rendering:pixelated;image-rendering:crisp-edges;" />`;
+            return;
           } catch (e) {}
         }
+        box.appendChild(tempHost);
       };
 
       const getQrLayoutSpecs = (rawCols) => {
-        const cols = Math.min(8, Math.max(1, Number.isNaN(rawCols) ? 3 : rawCols));
+        const cols = Math.min(10, Math.max(1, Number.isNaN(rawCols) ? 3 : rawCols));
         const colClassMap = {
           1: 'grid-cols-1 gap-4',
           2: 'grid-cols-1 sm:grid-cols-2 gap-4',
@@ -3986,9 +4010,11 @@
           5: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5',
           6: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2',
           7: 'grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5',
-          8: 'grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-1.5'
+          8: 'grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-1.5',
+          9: 'grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-1',
+          10: 'grid-cols-3 sm:grid-cols-5 md:grid-cols-10 gap-1'
         };
-        const qrSizeMap = { 1: 148, 2: 124, 3: 124, 4: 104, 5: 88, 6: 76, 7: 66, 8: 58 };
+        const qrSizeMap = { 1: 148, 2: 124, 3: 124, 4: 104, 5: 88, 6: 76, 7: 66, 8: 58, 9: 50, 10: 44 };
         const qrSize = qrSizeMap[cols] || 124;
         const isCompact = cols >= 5;
         const isUltraCompact = cols >= 7;
@@ -4001,11 +4027,7 @@
           ? 'rounded-xl p-3 space-y-1.5 border-2 border-slate-300'
           : 'rounded-xl p-4 space-y-1.5 border-2 border-slate-300';
 
-        const tagHeaderHtml = isUltraCompact
-          ? `<div class="text-[7px] font-mono uppercase tracking-wider text-slate-500 font-bold leading-none">PROTOTRACK</div>`
-          : isCompact
-          ? `<div class="text-[7px] font-mono uppercase tracking-wider text-slate-500 font-bold leading-none">PROTOTRACK TAG</div>`
-          : `<div class="text-[9px] font-mono uppercase tracking-widest text-slate-500 font-bold">PROTOTRACK HARDWARE TAG</div>`;
+        const tagHeaderHtml = '';
 
         const idFontClass = isUltraCompact
           ? 'text-[9px] leading-tight break-all'
