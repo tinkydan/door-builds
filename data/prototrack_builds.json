@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28 16:15",
+  "updatedAt": "2026-11-28 17:25",
   "builds": [
     {
       "id": "DOOR-2026-010",
@@ -9,7 +9,7 @@
       "fwVersion": "V1.008",
       "status": "In Assembly",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 15:51",
+      "updatedAt": "2026-11-28 16:16",
       "calibration": {
         "station": "WiFiChickenDoorC3_V1005 Bench",
         "technician": "",
@@ -204,14 +204,6 @@
           "level": "INFO",
           "subsystem": "SELFTEST",
           "message": "Ingested automated test report (14/16 passed)",
-          "fw": "V1.008"
-        },
-        {
-          "id": "l_1795898648210",
-          "timestamp": "2026-11-28 15:44",
-          "level": "ERROR",
-          "subsystem": "FIRMWARE",
-          "message": "intermittent connection using serial. was able to program ans self test",
           "fw": "V1.008"
         }
       ],
@@ -658,9 +650,9 @@
       "macAddress": "",
       "hwVersion": "V1.07",
       "fwVersion": "V1.008",
-      "status": "In Assembly",
+      "status": "Blocked",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 07:17",
+      "updatedAt": "2026-11-28 17:25",
       "calibration": {
         "station": "Corner Office-Bin1",
         "technician": "",
