@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28 15:52",
+  "updatedAt": "2026-11-28 15:53",
   "builds": [
     {
       "id": "DOOR-2026-010",
@@ -226,7 +226,7 @@
       "fwVersion": "V1.008",
       "status": "In Assembly",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 15:51",
+      "updatedAt": "2026-11-28 15:53",
       "calibration": {
         "station": "WiFiChickenDoorC3_V1005 Bench",
         "technician": "",
@@ -407,6 +407,14 @@
       ],
       "photos": [],
       "logs": [
+        {
+          "id": "l_1795899223713",
+          "timestamp": "2026-11-28 15:53",
+          "level": "WARN",
+          "subsystem": "HARDWARE",
+          "message": "Ringing is less when the screen is not on",
+          "fw": "V1.008"
+        },
         {
           "id": "l_test_1795899063562",
           "timestamp": "2026-11-28 15:51",
