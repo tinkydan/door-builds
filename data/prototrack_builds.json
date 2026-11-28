@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28 15:14",
+  "updatedAt": "2026-11-28 15:44",
   "builds": [
     {
       "id": "DOOR-2026-010",
@@ -9,7 +9,7 @@
       "fwVersion": "V1.008",
       "status": "In Assembly",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 07:17",
+      "updatedAt": "2026-11-28 15:44",
       "calibration": {
         "station": "Corner Office-Bin1",
         "technician": "",
@@ -26,7 +26,16 @@
         }
       ],
       "photos": [],
-      "logs": [],
+      "logs": [
+        {
+          "id": "l_1795898648210",
+          "timestamp": "2026-11-28 15:44",
+          "level": "ERROR",
+          "subsystem": "FIRMWARE",
+          "message": "intermittent connection using serial. was able to program ans self test",
+          "fw": "V1.008"
+        }
+      ],
       "issues": [],
       "notes": []
     },
