@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28 17:25",
+  "updatedAt": "2026-11-28 17:26",
   "builds": [
     {
       "id": "DOOR-2026-010",
@@ -717,9 +717,9 @@
       "macAddress": "",
       "hwVersion": "V1.07",
       "fwVersion": "V1.008",
-      "status": "In Assembly",
+      "status": "Blocked",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 16:04",
+      "updatedAt": "2026-11-28 17:25",
       "calibration": {
         "station": "Corner Office-Bin1",
         "technician": "",
@@ -755,9 +755,9 @@
       "macAddress": "",
       "hwVersion": "V1.07",
       "fwVersion": "V1.008",
-      "status": "In Assembly",
+      "status": "Blocked",
       "location": "Corner Office-Bin1",
-      "updatedAt": "2026-11-28 16:07",
+      "updatedAt": "2026-11-28 17:25",
       "calibration": {
         "station": "Corner Office-Bin1",
         "technician": "",
