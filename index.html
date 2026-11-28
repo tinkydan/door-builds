@@ -1392,35 +1392,38 @@
     </div>
   </div>
 
-  <!-- MODAL 5: Web Serial Live Ingestion & Serial Monitor Modal -->
+  <!-- MODAL 5: Multi-Board Web Serial Hub & .bin Firmware Flasher (Up to 10 ESP32-C3s) -->
   <div id="modal-web-serial" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-5xl w-full p-6 shadow-2xl space-y-3.5 max-h-[94vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
         <div>
           <h3 class="text-base font-bold text-white flex items-center gap-2">
             <i class="fa-brands fa-usb text-emerald-400"></i>
-            <span>Live USB Serial Test Runner (ESP32-C3)</span>
+            <span>Multi-Board USB Serial Hub &amp; Firmware Flasher (Up to 10 Boards)</span>
           </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Connect to your ESP32-C3 via Web Serial (115200 baud). ProtoTrack streams serial diagnostics and automatically ingests test reports.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Connect up to 10 ESP32-C3 boards simultaneously via Web Serial, flash <code class="mono text-cyan-300">.bin</code> firmware, run self-tests, and auto-ingest reports.</p>
         </div>
         <button id="btn-close-serial-modal" type="button" class="text-slate-400 hover:text-white">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <!-- Connection & Action Controls -->
+      <!-- Connection & Fleet Action Controls -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 p-3 rounded-xl shrink-0 text-xs">
-        <div class="flex items-center gap-2">
-          <button id="btn-serial-connect-toggle" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-plug"></i>
-            <span id="serial-btn-label">Connect ESP32-C3</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-serial-connect-toggle" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-1.5 transition disabled:opacity-40">
+            <i class="fa-solid fa-plus"></i>
+            <span id="serial-btn-label">Add ESP32-C3 (0/10)</span>
           </button>
-          <span id="serial-conn-status" class="font-mono text-slate-400">Disconnected</span>
+          <button id="btn-serial-disconnect-all" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 disabled:opacity-40" disabled>
+            Disconnect All
+          </button>
+          <span id="serial-conn-status" class="font-mono text-slate-400">0/10 connected</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-serial-send-test" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold disabled:opacity-40" disabled>
-            <i class="fa-solid fa-play mr-1"></i>Run Self-Test (CMD_TEST_RUN)
+            <i class="fa-solid fa-play mr-1"></i>Run Self-Test (All)
           </button>
           <button id="btn-serial-door-open" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 disabled:opacity-40" disabled>
             Open Door
@@ -1434,31 +1437,93 @@
         </div>
       </div>
 
-      <!-- Module-Specific Diagnostic Triggers (V1005 Pinout) -->
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px] shrink-0">
-        <span class="text-slate-400 font-mono mr-1">Module Probes:</span>
-        <button id="btn-serial-test-oled" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
-          OLED 0x3C (GPIO 6/7)
-        </button>
-        <button id="btn-serial-test-gps" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
-          GPS UART (GPIO 10/20/21)
-        </button>
-        <button id="btn-serial-test-onewire" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
-          DS18B20 1-Wire (GPIO 8)
-        </button>
-        <button id="btn-serial-test-adc" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
-          4-Ch ADC (GPIO 0/1/2/3)
-        </button>
+      <!-- Firmware .bin Flasher Bar (esptool-js over Web Serial) -->
+      <div class="bg-slate-950/90 border border-indigo-500/30 rounded-xl p-3 shrink-0 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-semibold text-indigo-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-microchip"></i>
+              <span>Flash <code class="mono">.bin</code> Firmware:</span>
+            </span>
+            <input id="flash-bin-file" type="file" accept=".bin" class="text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+            <select id="flash-offset-select" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-[11px] text-indigo-300">
+              <option value="0x0">0x0 (Merged .bin)</option>
+              <option value="0x10000" selected>0x10000 (App .bin)</option>
+              <option value="custom">Custom Offset</option>
+            </select>
+            <input id="flash-custom-offset" type="text" value="0x10000" placeholder="0x10000" class="hidden w-20 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-[11px] text-slate-100" />
+            <select id="flash-baud-select" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-[11px] text-slate-200" title="Flashing baud rate">
+              <option value="115200">115200 baud</option>
+              <option value="460800" selected>460800 baud</option>
+              <option value="921600">921600 baud</option>
+            </select>
+            <label class="inline-flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer">
+              <input id="flash-erase-all" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-indigo-500" />
+              <span>Erase All</span>
+            </label>
+          </div>
+          <button id="btn-flash-all-boards" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold disabled:opacity-40 transition" disabled>
+            <i class="fa-solid fa-bolt mr-1"></i>Flash All Connected
+          </button>
+        </div>
+
+        <details class="text-[11px] text-slate-400">
+          <summary class="cursor-pointer hover:text-slate-200 select-none">Optional: Multi-part Bootloader (0x0) &amp; Partitions (0x8000) .bin files</summary>
+          <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-slate-300 w-28 shrink-0">Bootloader (0x0):</span>
+              <input id="flash-bootloader-file" type="file" accept=".bin" class="text-[11px] text-slate-400 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[11px] file:bg-slate-800 file:text-slate-200" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-slate-300 w-28 shrink-0">Partitions (0x8000):</span>
+              <input id="flash-partitions-file" type="file" accept=".bin" class="text-[11px] text-slate-400 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[11px] file:bg-slate-800 file:text-slate-200" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Connected Boards Slots Grid (Up to 10) -->
+      <div id="serial-slots-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-44 overflow-y-auto shrink-0">
+        <div class="col-span-full text-center py-2.5 text-xs text-slate-500 bg-slate-950/60 border border-dashed border-slate-800 rounded-xl">
+          No boards connected yet. Click <strong>Add ESP32-C3 (0/10)</strong> to connect up to 10 USB serial ports.
+        </div>
+      </div>
+
+      <!-- Module-Specific Diagnostic Triggers + Console Filter -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-400 font-mono mr-1">Probes:</span>
+          <button id="btn-serial-test-oled" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
+            OLED 0x3C
+          </button>
+          <button id="btn-serial-test-gps" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
+            GPS UART
+          </button>
+          <button id="btn-serial-test-onewire" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
+            DS18B20
+          </button>
+          <button id="btn-serial-test-adc" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-mono disabled:opacity-40" disabled>
+            4-Ch ADC
+          </button>
+        </div>
+        <div id="serial-console-filter-pills" class="flex flex-wrap items-center gap-1 font-mono">
+          <button type="button" data-slot-filter="ALL" class="serial-filter-pill px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold">All Boards</button>
+        </div>
       </div>
 
       <!-- Live Terminal Console -->
-      <div class="flex-1 min-h-[260px] bg-slate-950 rounded-xl p-3 border border-slate-800 font-mono text-[11px] overflow-y-auto space-y-1 text-slate-300" id="serial-terminal-console">
-        <div class="text-slate-500">Click "Connect ESP32-C3" to select your serial port (e.g. /dev/ttyACM0 or COM port at 115200 baud).</div>
+      <div class="flex-1 min-h-[190px] bg-slate-950 rounded-xl p-3 border border-slate-800 font-mono text-[11px] overflow-y-auto space-y-1 text-slate-300" id="serial-terminal-console">
+        <div class="text-slate-500">Click "Add ESP32-C3 (0/10)" to select your serial port(s) at 115200 baud, or choose a .bin file above to flash firmware.</div>
       </div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-slate-800 shrink-0 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 shrink-0 text-xs">
         <button id="btn-clear-serial-terminal" type="button" class="text-slate-400 hover:text-white">Clear Console</button>
-        <button id="btn-close-serial-footer" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Done</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-serial-load-results" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition">
+            <i class="fa-solid fa-file-import mr-1.5"></i>Load All Test Results
+          </button>
+          <button id="btn-close-serial-footer" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3125,14 +3190,29 @@
       // =====================================================================
       // JSON Test Ingestion Helper
       // =====================================================================
-      const applyIngestedTestReport = (parsed) => {
-        const build = getSelectedBuild();
+      const applyIngestedTestReport = (parsed, targetBuildIdOverride = null) => {
+        let build = null;
+        if (targetBuildIdOverride) {
+          build = db.builds.find((b) => b.id === targetBuildIdOverride);
+        }
+        if (!build && parsed.macAddress && isValidMacAddress(parsed.macAddress)) {
+          const normMac = formatMacAddress(parsed.macAddress);
+          build = db.builds.find((b) => (b.macAddress || '').toUpperCase() === normMac);
+        }
+        if (!build && parsed.buildId) {
+          build = db.builds.find((b) => b.id === parsed.buildId);
+        }
+        if (!build) {
+          build = getSelectedBuild();
+        }
         if (!build) return false;
 
         // If report specifies a MAC address and build MAC is unassigned, update MAC
         if (parsed.macAddress && isValidMacAddress(parsed.macAddress) && !build.macAddress) {
           build.macAddress = formatMacAddress(parsed.macAddress);
-          document.getElementById('ws-mac-input').value = build.macAddress;
+          if (build.id === selectedBuildId) {
+            document.getElementById('ws-mac-input').value = build.macAddress;
+          }
         }
 
         // Merge or replace tests
@@ -3244,103 +3324,586 @@
       });
 
       // =====================================================================
-      // Web Serial Live Runner for ESP32-C3
+      // Multi-Board Web Serial Hub (Up to 10 Boards) & .bin Firmware Flasher
       // =====================================================================
+      const MAX_SERIAL_SLOTS = 10;
       const serialModal = document.getElementById('modal-web-serial');
       const consoleBox = document.getElementById('serial-terminal-console');
+      const serialSlots = []; // { slotNum, port, reader, writer, readLoopActive, buildId, statusText, flashPct, rawLog, reportCaptureBuffer, isFlashing }
+      let activeConsoleSlotFilter = 'ALL';
+      let serialTerminalRawLog = '';
+      let esptoolModulePromise = null;
 
-      const logToSerialConsole = (msg, isErr = false) => {
+      const getEsptoolModule = () => {
+        if (!esptoolModulePromise) {
+          esptoolModulePromise = import('https://unpkg.com/esptool-js@0.5.7/bundle.js');
+        }
+        return esptoolModulePromise;
+      };
+
+      const logToSerialConsole = (msg, isErr = false, slotNum = null) => {
         const line = document.createElement('div');
         line.className = isErr ? 'text-rose-400' : 'text-slate-200';
-        line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        if (slotNum !== null) {
+          line.setAttribute('data-slot-num', String(slotNum));
+          if (activeConsoleSlotFilter !== 'ALL' && activeConsoleSlotFilter !== String(slotNum)) {
+            line.classList.add('hidden');
+          }
+        }
+        const prefix = slotNum !== null ? `[#${slotNum}] ` : '';
+        line.textContent = `[${new Date().toLocaleTimeString()}] ${prefix}${msg}`;
         consoleBox.appendChild(line);
         consoleBox.scrollTop = consoleBox.scrollHeight;
       };
 
-      const setSerialControlsState = (connected) => {
-        document.getElementById('serial-conn-status').textContent = connected ? 'Connected (115200 baud)' : 'Disconnected';
-        document.getElementById('serial-conn-status').className = connected ? 'font-mono text-emerald-400 font-semibold' : 'font-mono text-slate-400';
-        document.getElementById('serial-btn-label').textContent = connected ? 'Disconnect' : 'Connect ESP32-C3';
-        document.getElementById('btn-serial-send-test').disabled = !connected;
-        document.getElementById('btn-serial-door-open').disabled = !connected;
-        document.getElementById('btn-serial-door-close').disabled = !connected;
-        document.getElementById('btn-serial-door-stop').disabled = !connected;
-        document.getElementById('btn-serial-test-oled').disabled = !connected;
-        document.getElementById('btn-serial-test-gps').disabled = !connected;
-        document.getElementById('btn-serial-test-onewire').disabled = !connected;
-        document.getElementById('btn-serial-test-adc').disabled = !connected;
+      const applyConsoleSlotFilter = (filterVal) => {
+        activeConsoleSlotFilter = String(filterVal || 'ALL');
+        document.querySelectorAll('.serial-filter-pill').forEach((btn) => {
+          const isActive = btn.getAttribute('data-slot-filter') === activeConsoleSlotFilter;
+          btn.className = isActive
+            ? 'serial-filter-pill px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold'
+            : 'serial-filter-pill px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white';
+        });
+        Array.from(consoleBox.children).forEach((el) => {
+          const elSlot = el.getAttribute('data-slot-num');
+          if (!elSlot || activeConsoleSlotFilter === 'ALL' || elSlot === activeConsoleSlotFilter) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
       };
 
-      const sendSerialCommand = async (cmd) => {
-        if (!webSerialWriter) return;
+      const getNextAvailableSlotNum = () => {
+        for (let i = 1; i <= MAX_SERIAL_SLOTS; i++) {
+          if (!serialSlots.some((s) => s.slotNum === i)) return i;
+        }
+        return null;
+      };
+
+      const updateSerialFleetControls = () => {
+        const count = serialSlots.length;
+        const anyConnected = count > 0;
+        const anyFlashing = serialSlots.some((s) => s.isFlashing);
+
+        document.getElementById('serial-conn-status').textContent = `${count}/${MAX_SERIAL_SLOTS} connected`;
+        document.getElementById('serial-conn-status').className = anyConnected
+          ? 'font-mono text-emerald-400 font-semibold'
+          : 'font-mono text-slate-400';
+        document.getElementById('serial-btn-label').textContent = count >= MAX_SERIAL_SLOTS
+          ? `Max Boards (${count}/${MAX_SERIAL_SLOTS})`
+          : `Add ESP32-C3 (${count}/${MAX_SERIAL_SLOTS})`;
+        document.getElementById('btn-serial-connect-toggle').disabled = count >= MAX_SERIAL_SLOTS || anyFlashing;
+        document.getElementById('btn-serial-disconnect-all').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-send-test').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-door-open').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-door-close').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-door-stop').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-test-oled').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-test-gps').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-test-onewire').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-serial-test-adc').disabled = !anyConnected || anyFlashing;
+        document.getElementById('btn-flash-all-boards').disabled = !anyConnected || anyFlashing;
+      };
+
+      const renderSerialSlotsUI = () => {
+        const container = document.getElementById('serial-slots-list');
+        const filterBar = document.getElementById('serial-console-filter-pills');
+        updateSerialFleetControls();
+
+        if (filterBar) {
+          const pills = [
+            `<button type="button" data-slot-filter="ALL" class="serial-filter-pill px-2 py-0.5 rounded ${activeConsoleSlotFilter === 'ALL' ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300 hover:text-white'}">All Boards</button>`
+          ];
+          serialSlots
+            .slice()
+            .sort((a, b) => a.slotNum - b.slotNum)
+            .forEach((s) => {
+              const active = activeConsoleSlotFilter === String(s.slotNum);
+              pills.push(`<button type="button" data-slot-filter="${s.slotNum}" class="serial-filter-pill px-2 py-0.5 rounded ${active ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300 hover:text-white'}">#${s.slotNum}</button>`);
+            });
+          filterBar.innerHTML = pills.join('');
+          filterBar.querySelectorAll('.serial-filter-pill').forEach((btn) => {
+            btn.addEventListener('click', () => applyConsoleSlotFilter(btn.getAttribute('data-slot-filter')));
+          });
+        }
+
+        if (serialSlots.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full text-center py-2.5 text-xs text-slate-500 bg-slate-950/60 border border-dashed border-slate-800 rounded-xl">
+              No boards connected yet. Click <strong>Add ESP32-C3 (0/10)</strong> to connect up to 10 USB serial ports.
+            </div>
+          `;
+          return;
+        }
+
+        const buildOptionsHtml = (selectedId) => db.builds
+          .map((b) => `<option value="${escapeHtml(b.id)}" ${b.id === selectedId ? 'selected' : ''}>${escapeHtml(b.id)} (${escapeHtml(b.name || 'Board')})</option>`)
+          .join('');
+
+        container.innerHTML = serialSlots
+          .slice()
+          .sort((a, b) => a.slotNum - b.slotNum)
+          .map((s) => `
+            <div class="bg-slate-950/90 border ${s.isFlashing ? 'border-indigo-500/60' : 'border-slate-800'} rounded-xl p-2.5 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-[11px]">#${s.slotNum}</span>
+                  <select data-slot-build="${s.slotNum}" class="slot-build-select bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 font-mono text-[11px] text-cyan-300 max-w-[175px] truncate" ${s.isFlashing ? 'disabled' : ''}>
+                    ${buildOptionsHtml(s.buildId)}
+                  </select>
+                </div>
+                <span class="font-mono text-[10px] ${s.isFlashing ? 'text-indigo-300' : 'text-slate-400'} truncate">${escapeHtml(s.statusText)}</span>
+              </div>
+              ${s.isFlashing ? `
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-500 transition-all duration-150" style="width:${s.flashPct}%"></div>
+                </div>
+              ` : ''}
+              <div class="flex items-center justify-between gap-1 pt-0.5">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-slot-test="${s.slotNum}" class="slot-test-btn px-2 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-mono text-[10px] disabled:opacity-40" ${s.isFlashing ? 'disabled' : ''}>Test</button>
+                  <button type="button" data-slot-flash="${s.slotNum}" class="slot-flash-btn px-2 py-0.5 rounded bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 font-mono text-[10px] disabled:opacity-40" ${s.isFlashing ? 'disabled' : ''}>Flash</button>
+                  <button type="button" data-slot-load="${s.slotNum}" class="slot-load-btn px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] disabled:opacity-40" ${s.isFlashing ? 'disabled' : ''}>Load</button>
+                </div>
+                <button type="button" data-slot-disconnect="${s.slotNum}" class="slot-disconnect-btn px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-600/80 text-slate-400 hover:text-white text-[10px] disabled:opacity-40" title="Disconnect Board #${s.slotNum}" ${s.isFlashing ? 'disabled' : ''}>
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          `)
+          .join('');
+
+        container.querySelectorAll('.slot-build-select').forEach((sel) => {
+          sel.addEventListener('change', async (e) => {
+            const slotNum = parseInt(sel.getAttribute('data-slot-build'), 10);
+            const slot = serialSlots.find((x) => x.slotNum === slotNum);
+            if (!slot) return;
+            slot.buildId = e.target.value;
+            await sendSerialCommandToSlot(slot, `SET_BUILD_ID=${slot.buildId}`);
+          });
+        });
+
+        container.querySelectorAll('.slot-test-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slotNum = parseInt(btn.getAttribute('data-slot-test'), 10);
+            const slot = serialSlots.find((x) => x.slotNum === slotNum);
+            if (!slot) return;
+            slot.statusText = 'Testing...';
+            renderSerialSlotsUI();
+            await sendSerialCommandToSlot(slot, `SET_BUILD_ID=${slot.buildId}`);
+            await sendSerialCommandToSlot(slot, 'CMD_TEST_RUN');
+          });
+        });
+
+        container.querySelectorAll('.slot-flash-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slotNum = parseInt(btn.getAttribute('data-slot-flash'), 10);
+            const slot = serialSlots.find((x) => x.slotNum === slotNum);
+            if (slot) await flashFirmwareToSlots([slot]);
+          });
+        });
+
+        container.querySelectorAll('.slot-load-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slotNum = parseInt(btn.getAttribute('data-slot-load'), 10);
+            const slot = serialSlots.find((x) => x.slotNum === slotNum);
+            if (!slot) return;
+            const res = extractAndLoadSerialTestReport(slot.rawLog, slot.buildId);
+            if (res.ok) {
+              slot.statusText = `Loaded (${res.count} tests)`;
+              renderSerialSlotsUI();
+              logToSerialConsole(`Loaded ${res.count} test result(s) into ${res.buildId || slot.buildId}!`, false, slot.slotNum);
+              showToast(`Loaded Board #${slot.slotNum} results into ${res.buildId || slot.buildId}!`, 'success');
+            } else {
+              logToSerialConsole(res.reason, true, slot.slotNum);
+              showToast(res.reason, 'warn');
+            }
+          });
+        });
+
+        container.querySelectorAll('.slot-disconnect-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slotNum = parseInt(btn.getAttribute('data-slot-disconnect'), 10);
+            await disconnectSerialSlot(slotNum);
+          });
+        });
+      };
+
+      const sendSerialCommandToSlot = async (slot, cmd) => {
+        if (!slot || !slot.writer || slot.isFlashing) return;
         try {
           const encoder = new TextEncoder();
-          await webSerialWriter.write(encoder.encode(cmd + '\n'));
-          logToSerialConsole(`> Sent command: ${cmd}`);
+          await slot.writer.write(encoder.encode(cmd + '\n'));
+          logToSerialConsole(`> Sent command: ${cmd}`, false, slot.slotNum);
         } catch (err) {
-          logToSerialConsole(`Failed to send command: ${err.message}`, true);
+          logToSerialConsole(`Failed to send command: ${err.message}`, true, slot.slotNum);
         }
       };
 
-      const startSerialReadLoop = async () => {
-        let buffer = '';
-        webSerialReadLoopActive = true;
+      const sendSerialCommand = async (cmd) => {
+        const targets = activeConsoleSlotFilter === 'ALL'
+          ? serialSlots
+          : serialSlots.filter((s) => String(s.slotNum) === activeConsoleSlotFilter);
+        if (targets.length === 0) {
+          showToast('Connect at least one ESP32-C3 board first.', 'warn');
+          return;
+        }
+        for (const slot of targets) {
+          if (cmd === 'CMD_TEST_RUN') {
+            slot.statusText = 'Testing...';
+            await sendSerialCommandToSlot(slot, `SET_BUILD_ID=${slot.buildId}`);
+          }
+          await sendSerialCommandToSlot(slot, cmd);
+        }
+        if (cmd === 'CMD_TEST_RUN') renderSerialSlotsUI();
+      };
 
-        while (webSerialPort && webSerialPort.readable && webSerialReadLoopActive) {
+      const extractAndLoadSerialTestReport = (rawText, targetBuildIdOverride = null) => {
+        if (!rawText) return { ok: false, reason: 'No serial terminal output captured yet.' };
+        const startMarker = '===PROTOTRACK_START===';
+        const endMarker = '===PROTOTRACK_END===';
+        let jsonStr = '';
+
+        const lastEnd = rawText.lastIndexOf(endMarker);
+        const lastStart = lastEnd !== -1 ? rawText.lastIndexOf(startMarker, lastEnd) : rawText.lastIndexOf(startMarker);
+
+        if (lastStart !== -1 && lastEnd !== -1 && lastEnd > lastStart) {
+          jsonStr = rawText.slice(lastStart + startMarker.length, lastEnd).trim();
+        } else {
+          const markerIdx = rawText.lastIndexOf('PROTOTRACK_TEST_REPORT');
+          if (markerIdx !== -1) {
+            const openBrace = rawText.lastIndexOf('{', markerIdx);
+            const closeBrace = rawText.lastIndexOf('}');
+            if (openBrace !== -1 && closeBrace > openBrace) {
+              jsonStr = rawText.slice(openBrace, closeBrace + 1).trim();
+            }
+          }
+        }
+
+        if (!jsonStr) {
+          return { ok: false, reason: 'No complete test report found in the serial terminal yet. Run CMD_TEST_RUN first.' };
+        }
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const applied = applyIngestedTestReport(parsed, targetBuildIdOverride);
+          return applied
+            ? {
+                ok: true,
+                count: Array.isArray(parsed.tests) ? parsed.tests.length : 0,
+                buildId: targetBuildIdOverride || parsed.buildId || selectedBuildId
+              }
+            : { ok: false, reason: 'No active build selected to store the test results.' };
+        } catch (je) {
+          return { ok: false, reason: `JSON parse error: ${je.message}` };
+        }
+      };
+
+      const startSlotReadLoop = async (slot) => {
+        let lineBuffer = '';
+        slot.readLoopActive = true;
+
+        while (slot.port && slot.port.readable && slot.readLoopActive) {
           const textDecoder = new TextDecoderStream();
-          const readableStreamClosed = webSerialPort.readable.pipeTo(textDecoder.writable);
+          const readableStreamClosed = slot.port.readable.pipeTo(textDecoder.writable).catch(() => {});
           const reader = textDecoder.readable.getReader();
-          webSerialReader = reader;
+          slot.reader = reader;
 
           try {
             while (true) {
               const { value, done } = await reader.read();
               if (done) break;
               if (value) {
-                buffer += value;
-                const lines = buffer.split('\n');
-                buffer = lines.pop(); // keep partial line in buffer
+                const normalized = value.replace(/\r\n/g, '\n');
+                serialTerminalRawLog += normalized;
+                slot.rawLog += normalized;
+                slot.reportCaptureBuffer += normalized;
+
+                lineBuffer += normalized;
+                const lines = lineBuffer.split('\n');
+                lineBuffer = lines.pop();
 
                 for (const line of lines) {
                   const trimmed = line.trim();
                   if (trimmed) {
-                    logToSerialConsole(trimmed);
+                    logToSerialConsole(trimmed, false, slot.slotNum);
                   }
                 }
 
-                // Check for ProtoTrack JSON block in buffer
-                if (buffer.includes('===PROTOTRACK_START===') && buffer.includes('===PROTOTRACK_END===')) {
-                  const jsonStr = buffer.split('===PROTOTRACK_START===')[1].split('===PROTOTRACK_END===')[0].trim();
-                  buffer = buffer.split('===PROTOTRACK_END===')[1] || '';
-                  try {
-                    const parsed = JSON.parse(jsonStr);
-                    applyIngestedTestReport(parsed);
-                    logToSerialConsole('*** Successfully ingested ProtoTrack test report into build! ***');
-                    showToast('Ingested live ESP32-C3 self-test results!', 'success');
-                  } catch (je) {
-                    logToSerialConsole(`JSON parse error: ${je.message}`, true);
+                // Always ingest the most recent complete ProtoTrack JSON block in this slot's buffer
+                const startMarker = '===PROTOTRACK_START===';
+                const endMarker = '===PROTOTRACK_END===';
+                const lastEndIdx = slot.reportCaptureBuffer.lastIndexOf(endMarker);
+                if (lastEndIdx !== -1) {
+                  const lastStartIdx = slot.reportCaptureBuffer.lastIndexOf(startMarker, lastEndIdx);
+                  if (lastStartIdx !== -1 && lastEndIdx > lastStartIdx) {
+                    const jsonStr = slot.reportCaptureBuffer
+                      .slice(lastStartIdx + startMarker.length, lastEndIdx)
+                      .trim();
+                    slot.reportCaptureBuffer = slot.reportCaptureBuffer.slice(lastEndIdx + endMarker.length);
+                    try {
+                      const parsed = JSON.parse(jsonStr);
+                      const ok = applyIngestedTestReport(parsed, slot.buildId);
+                      if (ok) {
+                        slot.statusText = 'Report Ingested';
+                        renderSerialSlotsUI();
+                        logToSerialConsole(`*** Auto-ingested latest test report into ${slot.buildId}! ***`, false, slot.slotNum);
+                        showToast(`Board #${slot.slotNum}: Ingested latest self-test results!`, 'success');
+                      }
+                    } catch (je) {
+                      logToSerialConsole(`JSON parse error: ${je.message}`, true, slot.slotNum);
+                    }
+                  } else {
+                    slot.reportCaptureBuffer = slot.reportCaptureBuffer.slice(lastEndIdx + endMarker.length);
                   }
                 }
               }
             }
           } catch (e) {
-            logToSerialConsole(`Serial read stopped: ${e.message}`, true);
+            if (slot.readLoopActive) {
+              logToSerialConsole(`Serial read stopped: ${e.message}`, true, slot.slotNum);
+            }
           } finally {
-            reader.releaseLock();
+            try { reader.releaseLock(); } catch (e) {}
+            slot.reader = null;
+            await readableStreamClosed;
           }
         }
       };
 
+      const stopSlotSerialStreams = async (slot) => {
+        slot.readLoopActive = false;
+        if (slot.reader) {
+          try { await slot.reader.cancel(); } catch (e) {}
+          slot.reader = null;
+        }
+        if (slot.writer) {
+          try { await slot.writer.close(); } catch (e) {}
+          slot.writer = null;
+        }
+        try { await slot.port.close(); } catch (e) {}
+      };
+
+      const disconnectSerialSlot = async (slotNum) => {
+        const idx = serialSlots.findIndex((s) => s.slotNum === slotNum);
+        if (idx === -1) return;
+        const [slot] = serialSlots.splice(idx, 1);
+        await stopSlotSerialStreams(slot);
+        if (activeConsoleSlotFilter === String(slotNum)) {
+          activeConsoleSlotFilter = 'ALL';
+        }
+        logToSerialConsole(`Disconnected Board #${slotNum}.`, false, slotNum);
+        renderSerialSlotsUI();
+      };
+
+      const readFileAsBinaryString = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const bytes = new Uint8Array(reader.result);
+          let bin = '';
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          resolve(bin);
+        };
+        reader.onerror = () => reject(reader.error || new Error('Failed to read .bin file'));
+        reader.readAsArrayBuffer(file);
+      });
+
+      const flashFirmwareToSlots = async (targetSlots) => {
+        if (!targetSlots || targetSlots.length === 0) {
+          showToast('Connect at least one ESP32-C3 board first.', 'warn');
+          return;
+        }
+        const mainFile = document.getElementById('flash-bin-file')?.files?.[0];
+        const bootFile = document.getElementById('flash-bootloader-file')?.files?.[0];
+        const partFile = document.getElementById('flash-partitions-file')?.files?.[0];
+
+        if (!mainFile && !bootFile && !partFile) {
+          showToast('Select a .bin firmware file first.', 'warn');
+          return;
+        }
+
+        const offsetSel = document.getElementById('flash-offset-select')?.value || '0x10000';
+        const offsetStr = offsetSel === 'custom'
+          ? (document.getElementById('flash-custom-offset')?.value || '0x10000').trim()
+          : offsetSel;
+        const mainAddr = parseInt(offsetStr, 16);
+        if (Number.isNaN(mainAddr)) {
+          showToast('Invalid flash hex offset (use e.g. 0x0 or 0x10000).', 'error');
+          return;
+        }
+
+        const flashBaud = parseInt(document.getElementById('flash-baud-select')?.value || '460800', 10) || 460800;
+        const eraseAll = Boolean(document.getElementById('flash-erase-all')?.checked);
+
+        const fileArray = [];
+        try {
+          if (bootFile) {
+            fileArray.push({ data: await readFileAsBinaryString(bootFile), address: 0x0 });
+          }
+          if (partFile) {
+            fileArray.push({ data: await readFileAsBinaryString(partFile), address: 0x8000 });
+          }
+          if (mainFile) {
+            fileArray.push({ data: await readFileAsBinaryString(mainFile), address: mainAddr });
+          }
+        } catch (err) {
+          showToast(`Could not read .bin file: ${err.message}`, 'error');
+          return;
+        }
+
+        let esptool;
+        try {
+          logToSerialConsole('Loading Web Serial ESP32 flasher (esptool-js)...');
+          esptool = await getEsptoolModule();
+        } catch (err) {
+          logToSerialConsole(`Failed to load esptool-js: ${err.message}`, true);
+          showToast('Could not load esptool-js flasher library (check internet connection).', 'error');
+          return;
+        }
+
+        const { ESPLoader, Transport } = esptool;
+
+        for (const slot of targetSlots) {
+          slot.isFlashing = true;
+          slot.flashPct = 0;
+          slot.statusText = 'Preparing flash...';
+          renderSerialSlotsUI();
+
+          try {
+            // Release active Web Serial monitor streams before Transport opens the port
+            await stopSlotSerialStreams(slot);
+            await new Promise((r) => setTimeout(r, 150));
+
+            const transport = new Transport(slot.port, true);
+            const esploader = new ESPLoader({
+              transport,
+              baudrate: flashBaud,
+              terminal: {
+                clean: () => {},
+                writeLine: (l) => { if (l && l.trim()) logToSerialConsole(`[FLASH] ${l.trim()}`, false, slot.slotNum); },
+                write: () => {}
+              }
+            });
+
+            slot.statusText = 'Connecting bootloader...';
+            renderSerialSlotsUI();
+            const chip = await esploader.main();
+            logToSerialConsole(`Detected ${chip}. Flashing ${fileArray.length} image(s) at ${flashBaud} baud...`, false, slot.slotNum);
+
+            await esploader.writeFlash({
+              fileArray,
+              flashSize: 'keep',
+              flashMode: 'keep',
+              flashFreq: 'keep',
+              eraseAll,
+              compress: true,
+              reportProgress: (fileIndex, written, total) => {
+                const pct = total > 0 ? Math.min(100, Math.round((written / total) * 100)) : 0;
+                slot.flashPct = pct;
+                slot.statusText = `Flashing ${pct}%`;
+                renderSerialSlotsUI();
+              }
+            });
+
+            if (typeof esploader.after === 'function') {
+              await esploader.after('hard_reset');
+            }
+            await transport.disconnect();
+            slot.statusText = 'Flashed! Reconnecting...';
+            logToSerialConsole('Firmware flashed successfully! Reconnecting serial monitor...', false, slot.slotNum);
+          } catch (err) {
+            slot.statusText = 'Flash failed';
+            logToSerialConsole(`Flash failed: ${err.message}`, true, slot.slotNum);
+            showToast(`Board #${slot.slotNum} flash failed: ${err.message}`, 'error');
+          } finally {
+            slot.isFlashing = false;
+            // Re-open serial monitor at 115200 baud
+            try {
+              await new Promise((r) => setTimeout(r, 250));
+              await slot.port.open({ baudRate: 115200 });
+              slot.writer = slot.port.writable.getWriter();
+              slot.statusText = 'Connected (115200)';
+              startSlotReadLoop(slot);
+              await sendSerialCommandToSlot(slot, `SET_BUILD_ID=${slot.buildId}`);
+            } catch (reopenErr) {
+              slot.statusText = 'Reopen failed';
+              logToSerialConsole(`Could not reopen monitor after flash: ${reopenErr.message}`, true, slot.slotNum);
+            }
+            renderSerialSlotsUI();
+          }
+        }
+        showToast(`Finished flashing ${targetSlots.length} board(s)!`, 'success');
+      };
+
+      document.getElementById('flash-offset-select').addEventListener('change', (e) => {
+        const customInput = document.getElementById('flash-custom-offset');
+        if (e.target.value === 'custom') {
+          customInput.classList.remove('hidden');
+        } else {
+          customInput.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btn-flash-all-boards').addEventListener('click', async () => {
+        await flashFirmwareToSlots(serialSlots.slice());
+      });
+
       document.getElementById('btn-web-serial-test').addEventListener('click', () => {
         serialModal.classList.remove('hidden');
+        renderSerialSlotsUI();
         if (!navigator.serial) {
-          logToSerialConsole('Notice: Web Serial API is not supported in this browser window. Use "Paste JSON Results" to ingest serial output.', true);
+          logToSerialConsole('Notice: Web Serial API is not supported in this browser window. Use Chrome/Edge/Opera desktop over HTTPS.', true);
         }
       });
       document.getElementById('btn-close-serial-modal').addEventListener('click', () => serialModal.classList.add('hidden'));
       document.getElementById('btn-close-serial-footer').addEventListener('click', () => serialModal.classList.add('hidden'));
       document.getElementById('btn-clear-serial-terminal').addEventListener('click', () => {
         consoleBox.innerHTML = '';
+        serialTerminalRawLog = '';
+        serialSlots.forEach((s) => {
+          s.rawLog = '';
+          s.reportCaptureBuffer = '';
+        });
+      });
+
+      document.getElementById('btn-serial-load-results').addEventListener('click', () => {
+        if (serialSlots.length > 0) {
+          let loadedCount = 0;
+          for (const slot of serialSlots) {
+            const res = extractAndLoadSerialTestReport(slot.rawLog, slot.buildId);
+            if (res.ok) {
+              loadedCount++;
+              slot.statusText = `Loaded (${res.count} tests)`;
+              logToSerialConsole(`*** Loaded ${res.count} test result(s) into ${res.buildId || slot.buildId}! ***`, false, slot.slotNum);
+            }
+          }
+          renderSerialSlotsUI();
+          if (loadedCount > 0) {
+            showToast(`Loaded test results from ${loadedCount} board(s)!`, 'success');
+          } else {
+            showToast('No complete test reports found in any connected board terminal yet.', 'warn');
+          }
+          return;
+        }
+
+        let sourceText = serialTerminalRawLog;
+        if (!sourceText.includes('===PROTOTRACK_START===')) {
+          sourceText = Array.from(consoleBox.children)
+            .map((el) => el.textContent.replace(/^\[[^\]]+\]\s*(?:\[#\d+\]\s*)?/, ''))
+            .join('\n');
+        }
+        const res = extractAndLoadSerialTestReport(sourceText);
+        if (res.ok) {
+          logToSerialConsole(`*** Loaded ${res.count} test result(s) from serial terminal into active build! ***`);
+          showToast(`Loaded ${res.count} test result(s) from serial terminal!`, 'success');
+        } else {
+          logToSerialConsole(res.reason, true);
+          showToast(res.reason, 'warn');
+        }
       });
 
       document.getElementById('btn-serial-connect-toggle').addEventListener('click', async () => {
@@ -3349,40 +3912,61 @@
           return;
         }
 
-        if (webSerialPort) {
-          // Disconnect
-          webSerialReadLoopActive = false;
-          if (webSerialReader) {
-            try { await webSerialReader.cancel(); } catch (e) {}
-          }
-          if (webSerialWriter) {
-            try { await webSerialWriter.close(); } catch (e) {}
-          }
-          try { await webSerialPort.close(); } catch (e) {}
-          webSerialPort = null;
-          webSerialWriter = null;
-          webSerialReader = null;
-          setSerialControlsState(false);
-          logToSerialConsole('Disconnected from USB serial port.');
+        const nextSlotNum = getNextAvailableSlotNum();
+        if (!nextSlotNum) {
+          showToast(`Maximum of ${MAX_SERIAL_SLOTS} simultaneous boards already connected.`, 'warn');
           return;
         }
 
         try {
-          webSerialPort = await navigator.serial.requestPort();
-          await webSerialPort.open({ baudRate: 115200 });
-          webSerialWriter = webSerialPort.writable.getWriter();
-          setSerialControlsState(true);
-          logToSerialConsole('Connected to ESP32-C3 serial port at 115200 baud.');
+          const port = await navigator.serial.requestPort();
+          if (serialSlots.some((s) => s.port === port)) {
+            showToast('That USB serial port is already connected in another slot.', 'warn');
+            return;
+          }
+          await port.open({ baudRate: 115200 });
+          const writer = port.writable.getWriter();
 
-          const build = getSelectedBuild();
-          if (build) {
-            await sendSerialCommand(`SET_BUILD_ID=${build.id}`);
+          // Assign to selected build for first slot, or next unassigned build if available
+          const usedBuildIds = new Set(serialSlots.map((s) => s.buildId));
+          const selected = getSelectedBuild();
+          let assignedBuildId = selected ? selected.id : (db.builds[0]?.id || 'DOOR-2026-001');
+          if (usedBuildIds.has(assignedBuildId)) {
+            const nextBuild = db.builds.find((b) => !usedBuildIds.has(b.id));
+            if (nextBuild) assignedBuildId = nextBuild.id;
           }
 
-          startSerialReadLoop();
+          const slot = {
+            slotNum: nextSlotNum,
+            port,
+            reader: null,
+            writer,
+            readLoopActive: false,
+            buildId: assignedBuildId,
+            statusText: 'Connected (115200)',
+            flashPct: 0,
+            rawLog: '',
+            reportCaptureBuffer: '',
+            isFlashing: false
+          };
+          serialSlots.push(slot);
+          renderSerialSlotsUI();
+          logToSerialConsole(`Connected Board #${slot.slotNum} at 115200 baud (assigned to ${slot.buildId}).`, false, slot.slotNum);
+
+          startSlotReadLoop(slot);
+          await sendSerialCommandToSlot(slot, `SET_BUILD_ID=${slot.buildId}`);
         } catch (err) {
-          logToSerialConsole(`Connection failed: ${err.message}`, true);
-          setSerialControlsState(false);
+          if (err.name !== 'NotFoundError') {
+            logToSerialConsole(`Connection failed: ${err.message}`, true);
+            showToast(`Serial connection failed: ${err.message}`, 'error');
+          }
+        }
+      });
+
+      document.getElementById('btn-serial-disconnect-all').addEventListener('click', async () => {
+        const allNums = serialSlots.map((s) => s.slotNum);
+        for (const n of allNums) {
+          await disconnectSerialSlot(n);
         }
       });
 
