@@ -90,7 +90,52 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
+    .thermal-12x35-card {
+      width: 35mm;
+      height: 12mm;
+      padding: 0.8mm 1.2mm;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 1.5mm;
+      background: #ffffff;
+      color: #000000;
+      border: 1px dashed #cbd5e1;
+      overflow: hidden;
+    }
+    @media print {
+      .thermal-print-mode .thermal-hide-on-print {
+        display: none !important;
+      }
+      .thermal-print-mode #batch-qr-grid,
+      .thermal-print-mode #single-qr-grid {
+        display: block !important;
+        width: 35mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .thermal-print-mode #batch-qr-print-area,
+      .thermal-print-mode #qr-print-area {
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+      .thermal-12x35-card {
+        border: none !important;
+        margin: 0 !important;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .thermal-12x35-card:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
   </style>
+  <style id="dynamic-print-page-style"></style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950">
 
@@ -1182,6 +1227,7 @@
             <option value="8">8 per row</option>
             <option value="9">9 per row</option>
             <option value="10">10 per row</option>
+            <option value="thermal-12x35">Thermal 12×35mm (BT)</option>
           </select>
           <label for="single-qr-copies-input" class="text-xs text-slate-400 ml-1">Copies:</label>
           <input id="single-qr-copies-input" type="number" min="1" max="64" value="1" class="w-16 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 text-center" />
@@ -1222,7 +1268,16 @@
         <button id="btn-open-all-builds-qr-from-single" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 text-xs font-medium">
           <i class="fa-solid fa-tags mr-1"></i>Open All Builds QR Sheet
         </button>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-bt-connect-single" type="button" class="px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 font-semibold text-xs" title="Connect Flash Mini / 12×35mm Bluetooth Thermal Printer">
+            <i class="fa-brands fa-bluetooth-b mr-1"></i><span class="bt-printer-status-label">Connect BT Printer</span>
+          </button>
+          <button id="btn-bt-print-single" type="button" class="hidden px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-semibold text-xs" title="Print 12×35mm label directly over Web Bluetooth">
+            <i class="fa-brands fa-bluetooth-b mr-1"></i>Print via Bluetooth
+          </button>
+          <button id="btn-download-thermal-png" type="button" class="hidden px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs" title="Download 300 DPI monochrome PNG for Bluetooth label apps">
+            <i class="fa-solid fa-download mr-1"></i>Save 12×35mm PNG
+          </button>
           <button id="btn-print-qr" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs">
             <i class="fa-solid fa-print mr-1"></i>Print QR Tag
           </button>
@@ -1256,6 +1311,7 @@
             <button type="button" data-qr-cols="8" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">8</button>
             <button type="button" data-qr-cols="9" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">9</button>
             <button type="button" data-qr-cols="10" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition">10</button>
+            <button type="button" data-qr-cols="thermal-12x35" class="qr-col-pill px-2 py-1 rounded text-slate-400 hover:text-white transition" title="12mm x 35mm Bluetooth Thermal Label">12×35mm</button>
           </div>
           <label for="batch-qr-cols-select" class="text-xs text-slate-400">Columns:</label>
           <select id="batch-qr-cols-select" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-teal-300 font-mono">
@@ -1269,6 +1325,7 @@
             <option value="8">8 per row</option>
             <option value="9">9 per row</option>
             <option value="10">10 per row</option>
+            <option value="thermal-12x35">Thermal 12×35mm (BT)</option>
           </select>
           <label for="batch-qr-copies-input" class="text-xs text-slate-400 ml-1">Copies/ID:</label>
           <input id="batch-qr-copies-input" type="number" min="1" max="64" value="1" class="w-14 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 text-center" />
@@ -1325,7 +1382,7 @@
       <!-- Scrollable Printable Sheet Container -->
       <div class="overflow-y-auto flex-1 pr-1 bg-slate-950/60 rounded-xl p-4 border border-slate-800">
         <div id="batch-qr-print-area" class="bg-white text-slate-950 rounded-xl p-6">
-          <div class="flex items-center justify-between border-b border-slate-300 pb-3 mb-4">
+          <div class="thermal-hide-on-print flex items-center justify-between border-b border-slate-300 pb-3 mb-4">
             <div>
               <div class="text-xs font-mono uppercase tracking-widest text-slate-500 font-bold">BATCH HARDWARE QR TAG SHEET</div>
               <div id="batch-qr-sheet-subtitle" class="text-xs text-slate-600 font-mono mt-0.5">Generated: --</div>
@@ -1355,8 +1412,15 @@
               <option value="8">8 per row</option>
               <option value="9">9 per row</option>
               <option value="10">10 per row</option>
+              <option value="thermal-12x35">Thermal 12×35mm (BT)</option>
             </select>
           </div>
+          <button id="btn-bt-connect-batch" type="button" class="px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 font-semibold text-xs" title="Connect Flash Mini / 12×35mm Bluetooth Thermal Printer">
+            <i class="fa-brands fa-bluetooth-b mr-1"></i><span class="bt-printer-status-label">Connect BT Printer</span>
+          </button>
+          <button id="btn-bt-print-batch" type="button" class="hidden px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-slate-950 font-semibold text-xs" title="Print all labels 12×35mm directly over Web Bluetooth">
+            <i class="fa-brands fa-bluetooth-b mr-1"></i>Print All via Bluetooth
+          </button>
           <button id="btn-close-batch-qr-footer" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300">Close</button>
           <button id="btn-print-batch-qr-now" type="button" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-xs shadow-md shadow-teal-500/20">
             <i class="fa-solid fa-print mr-1.5"></i>Print All QR Labels
@@ -4661,7 +4725,9 @@
       let currentBatchQrTitle = 'Batch QR Label Sheet';
 
       const syncAllQrColSelectors = (cols) => {
-        const val = String(Math.min(10, Math.max(1, parseInt(cols, 10) || 3)));
+        const val = String(cols) === 'thermal-12x35'
+          ? 'thermal-12x35'
+          : String(Math.min(10, Math.max(1, parseInt(cols, 10) || 3)));
         [
           'batch-qr-cols-select',
           'batch-qr-cols-footer-select',
@@ -4706,7 +4772,24 @@
       };
 
       const getQrLayoutSpecs = (rawCols) => {
-        const cols = Math.min(10, Math.max(1, Number.isNaN(rawCols) ? 3 : rawCols));
+        if (String(rawCols) === 'thermal-12x35') {
+          return {
+            cols: 'thermal-12x35',
+            isThermal: true,
+            colClass: 'flex flex-col items-center gap-2',
+            qrSize: 38,
+            isCompact: true,
+            isUltraCompact: true,
+            cardPadClass: '',
+            tagHeaderHtml: '',
+            idFontClass: '',
+            nameFontClass: '',
+            macFontClass: '',
+            hwFwFontClass: ''
+          };
+        }
+        const parsedCols = parseInt(rawCols, 10);
+        const cols = Math.min(10, Math.max(1, Number.isNaN(parsedCols) ? 3 : parsedCols));
         const colClassMap = {
           1: 'grid-cols-1 gap-4',
           2: 'grid-cols-1 sm:grid-cols-2 gap-4',
@@ -4775,20 +4858,41 @@
         };
       };
 
-      const buildQrCardHtml = (b, canvasId, specs) => `
-        <div class="qr-batch-card min-w-0 w-full bg-white text-slate-950 ${specs.cardPadClass} flex flex-col items-center text-center shadow-sm overflow-hidden">
-          ${specs.tagHeaderHtml}
-          <div id="${canvasId}" class="p-0.5 bg-white rounded flex items-center justify-center w-full"></div>
-          <div class="font-mono ${specs.idFontClass} font-bold text-slate-900 max-w-full">${escapeHtml(b.id)}</div>
-          <div class="${specs.nameFontClass} font-medium text-slate-700 truncate max-w-full">${escapeHtml(b.name || b.id)}</div>
-          <div class="font-mono ${specs.macFontClass} font-semibold text-slate-800 bg-slate-100 rounded border border-slate-300 truncate max-w-full">
-            ${specs.isUltraCompact ? escapeHtml(b.macAddress || 'NO MAC') : `MAC: ${escapeHtml(b.macAddress || 'UNASSIGNED')}`}
+      const buildQrCardHtml = (b, canvasId, specs) => {
+        if (specs.isThermal) {
+          return `
+            <div class="qr-batch-card thermal-12x35-card shadow-sm">
+              <div id="${canvasId}" style="width:10mm;height:10mm;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;"></div>
+              <div style="min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.15;text-align:left;overflow:hidden;">
+                <div class="font-mono font-bold text-black truncate" style="font-size:7.5pt;letter-spacing:-0.02em;">${escapeHtml(b.id)}</div>
+                <div class="font-mono font-semibold text-black truncate" style="font-size:5.8pt;">${escapeHtml(b.macAddress || 'NO MAC')}</div>
+                <div class="font-sans text-slate-800 truncate" style="font-size:5.5pt;">${escapeHtml(b.name || b.id)}</div>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="qr-batch-card min-w-0 w-full bg-white text-slate-950 ${specs.cardPadClass} flex flex-col items-center text-center shadow-sm overflow-hidden">
+            ${specs.tagHeaderHtml}
+            <div id="${canvasId}" class="p-0.5 bg-white rounded flex items-center justify-center w-full"></div>
+            <div class="font-mono ${specs.idFontClass} font-bold text-slate-900 max-w-full">${escapeHtml(b.id)}</div>
+            <div class="${specs.nameFontClass} font-medium text-slate-700 truncate max-w-full">${escapeHtml(b.name || b.id)}</div>
+            <div class="font-mono ${specs.macFontClass} font-semibold text-slate-800 bg-slate-100 rounded border border-slate-300 truncate max-w-full">
+              ${specs.isUltraCompact ? escapeHtml(b.macAddress || 'NO MAC') : `MAC: ${escapeHtml(b.macAddress || 'UNASSIGNED')}`}
+            </div>
+            <div class="font-mono ${specs.hwFwFontClass} text-slate-500 truncate max-w-full">HW ${escapeHtml(b.hwVersion || 'Rev 3.0A')} • FW ${escapeHtml(b.fwVersion || 'v2.0.0')}</div>
           </div>
-          <div class="font-mono ${specs.hwFwFontClass} text-slate-500 truncate max-w-full">HW ${escapeHtml(b.hwVersion || 'Rev 3.0A')} • FW ${escapeHtml(b.fwVersion || 'v2.0.0')}</div>
-        </div>
-      `;
+        `;
+      };
 
       const setActivePrintTarget = (elementId, cols = 3) => {
+        const isThermal = String(cols) === 'thermal-12x35';
+        const pageStyleEl = document.getElementById('dynamic-print-page-style');
+        if (pageStyleEl) {
+          pageStyleEl.textContent = isThermal
+            ? '@media print { @page { size: 35mm 12mm; margin: 0 !important; } }'
+            : '@media print { @page { margin: 0.3in; } }';
+        }
         ['qr-print-area', 'batch-qr-print-area'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) {
@@ -4798,10 +4902,11 @@
         const sourceEl = document.getElementById(elementId);
         const mountEl = document.getElementById('print-mount-root');
         if (sourceEl && mountEl) {
-          mountEl.style.setProperty('--qr-cols', String(cols));
+          mountEl.classList.toggle('thermal-print-mode', isThermal);
+          mountEl.style.setProperty('--qr-cols', isThermal ? '1' : String(cols));
           mountEl.innerHTML = sourceEl.outerHTML;
           const clonedGrid = mountEl.querySelector('#batch-qr-grid, #single-qr-grid');
-          if (clonedGrid) {
+          if (clonedGrid && !isThermal) {
             clonedGrid.classList.add('print-qr-grid');
             clonedGrid.style.setProperty('--qr-cols', String(cols));
             clonedGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
@@ -4812,9 +4917,9 @@
       const renderBatchQrSheet = (boardsList, titleNote = '') => {
         currentBatchQrBoards = Array.isArray(boardsList) ? boardsList : [];
         if (titleNote) currentBatchQrTitle = titleNote;
-        const rawCols = parseInt(document.getElementById('batch-qr-cols-select')?.value || '3', 10);
-        const specs = getQrLayoutSpecs(rawCols);
-        const { cols, colClass, qrSize } = specs;
+        const rawColsVal = document.getElementById('batch-qr-cols-select')?.value || '3';
+        const specs = getQrLayoutSpecs(rawColsVal);
+        const { cols, colClass, qrSize, isThermal } = specs;
         syncAllQrColSelectors(cols);
 
         const copiesPerId = Math.min(64, Math.max(1, parseInt(document.getElementById('batch-qr-copies-input')?.value || '1', 10) || 1));
@@ -4828,19 +4933,26 @@
         const grid = document.getElementById('batch-qr-grid');
         const printArea = document.getElementById('batch-qr-print-area');
 
-        grid.className = `grid print-qr-grid ${colClass}`;
-        grid.style.setProperty('--qr-cols', String(cols));
-        grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        if (isThermal) {
+          grid.className = `${colClass}`;
+          grid.style.removeProperty('--qr-cols');
+          grid.style.gridTemplateColumns = '';
+        } else {
+          grid.className = `grid print-qr-grid ${colClass}`;
+          grid.style.setProperty('--qr-cols', String(cols));
+          grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        }
 
         if (printArea) {
-          printArea.className = cols >= 6
+          printArea.className = isThermal || cols >= 6
             ? 'bg-white text-slate-950 rounded-xl p-3'
             : 'bg-white text-slate-950 rounded-xl p-6';
         }
 
-        document.getElementById('batch-qr-count-badge').textContent = `${expandedBoards.length} label(s) (${cols}/row)`;
+        const layoutLabel = isThermal ? '12×35mm' : `${cols}/row`;
+        document.getElementById('batch-qr-count-badge').textContent = `${expandedBoards.length} label(s) (${layoutLabel})`;
         document.getElementById('batch-qr-sheet-subtitle').textContent =
-          `${currentBatchQrTitle} • ${cols} per row • ${nowTimestamp()} (${expandedBoards.length} total labels)`;
+          `${currentBatchQrTitle} • ${isThermal ? 'Thermal 12×35mm' : cols + ' per row'} • ${nowTimestamp()} (${expandedBoards.length} total labels)`;
         document.getElementById('batch-qr-repo-label').textContent = appConfig.repo;
 
         const baseUrl = window.location.href.split('?')[0];
@@ -4856,6 +4968,7 @@
         });
 
         setActivePrintTarget('batch-qr-print-area', cols);
+        updateBtPrinterUI();
         batchQrModal.classList.remove('hidden');
       };
 
@@ -5085,7 +5198,7 @@
       document.getElementById('btn-close-batch-qr-modal').addEventListener('click', () => batchQrModal.classList.add('hidden'));
       document.getElementById('btn-close-batch-qr-footer').addEventListener('click', () => batchQrModal.classList.add('hidden'));
       document.getElementById('btn-print-batch-qr-now').addEventListener('click', () => {
-        const cols = parseInt(document.getElementById('batch-qr-cols-select')?.value || '3', 10) || 3;
+        const cols = document.getElementById('batch-qr-cols-select')?.value || '3';
         setActivePrintTarget('batch-qr-print-area', cols);
         window.print();
       });
@@ -5105,30 +5218,40 @@
         document.getElementById('qr-label-hwfw').textContent = `HW ${build.hwVersion} • FW ${build.fwVersion}`;
         document.getElementById('qr-deeplink-input').value = deepLink;
 
-        const rawCols = parseInt(document.getElementById('single-qr-cols-select')?.value || '1', 10);
-        const specs = getQrLayoutSpecs(rawCols);
-        const { cols, colClass, qrSize } = specs;
+        const rawColsVal = document.getElementById('single-qr-cols-select')?.value || '1';
+        const specs = getQrLayoutSpecs(rawColsVal);
+        const { cols, colClass, qrSize, isThermal } = specs;
         const copies = Math.min(64, Math.max(1, parseInt(document.getElementById('single-qr-copies-input')?.value || '1', 10) || 1));
 
         const singleGrid = document.getElementById('single-qr-grid');
         const singlePrintArea = document.getElementById('qr-print-area');
         const dialog = document.getElementById('single-qr-modal-dialog');
+        const dlThermalBtn = document.getElementById('btn-download-thermal-png');
+        if (dlThermalBtn) dlThermalBtn.classList.toggle('hidden', !isThermal);
+        const btSingleBtn = document.getElementById('btn-bt-print-single');
+        if (btSingleBtn) btSingleBtn.classList.toggle('hidden', !isThermal && !btPrinterState.txChar);
 
         if (dialog) {
-          dialog.className = cols >= 4
+          dialog.className = !isThermal && cols >= 4
             ? 'bg-slate-900 border border-slate-800 rounded-2xl max-w-6xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col'
             : 'bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col';
         }
 
         if (singlePrintArea) {
-          singlePrintArea.className = cols >= 6
+          singlePrintArea.className = isThermal || cols >= 6
             ? 'bg-white text-slate-950 rounded-xl p-3'
             : 'bg-white text-slate-950 rounded-xl p-5';
         }
 
-        singleGrid.className = `grid print-qr-grid ${colClass}`;
-        singleGrid.style.setProperty('--qr-cols', String(cols));
-        singleGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        if (isThermal) {
+          singleGrid.className = `${colClass}`;
+          singleGrid.style.removeProperty('--qr-cols');
+          singleGrid.style.gridTemplateColumns = '';
+        } else {
+          singleGrid.className = `grid print-qr-grid ${colClass}`;
+          singleGrid.style.setProperty('--qr-cols', String(cols));
+          singleGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        }
 
         const cards = [];
         for (let i = 0; i < copies; i++) {
@@ -5143,9 +5266,10 @@
 
         const btnPrint = document.getElementById('btn-print-qr');
         if (btnPrint) {
+          const layoutText = isThermal ? '12×35mm' : `${cols}/row`;
           btnPrint.innerHTML = copies > 1
-            ? `<i class="fa-solid fa-print mr-1"></i>Print ${copies} QR Labels (${cols}/row)`
-            : `<i class="fa-solid fa-print mr-1"></i>Print QR Tag (${cols}/row)`;
+            ? `<i class="fa-solid fa-print mr-1"></i>Print ${copies} QR Labels (${layoutText})`
+            : `<i class="fa-solid fa-print mr-1"></i>Print QR Tag (${layoutText})`;
         }
 
         setActivePrintTarget('qr-print-area', cols);
@@ -5185,8 +5309,305 @@
         navigator.clipboard?.writeText(val).catch(() => {});
         showToast('Copied QR deep-link URL to clipboard.', 'info');
       });
+      document.getElementById('btn-download-thermal-png').addEventListener('click', () => {
+        const build = getSelectedBuild();
+        if (!build) return;
+        const qrImg = document.querySelector('#single-qr-canvas-0 img');
+        if (!qrImg) {
+          showToast('QR image not ready yet.', 'warn');
+          return;
+        }
+        // Render 300 DPI monochrome 35mm x 12mm label PNG (413 x 142 px)
+        const c = document.createElement('canvas');
+        c.width = 413;
+        c.height = 142;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(qrImg, 10, 11, 120, 120);
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 26px "JetBrains Mono", monospace';
+        ctx.fillText(String(build.id || '').slice(0, 16), 144, 48);
+        ctx.font = 'bold 20px "JetBrains Mono", monospace';
+        ctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), 144, 82);
+        ctx.font = '18px "Inter", sans-serif';
+        ctx.fillText(String(build.name || build.id || '').slice(0, 22), 144, 114);
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = `${build.id}_12x35mm.png`;
+        a.click();
+        showToast(`Saved ${build.id}_12x35mm.png (413×142 px)!`, 'success');
+      });
+
+      // =====================================================================
+      // Direct Web Bluetooth Thermal Printer (Flash Mini / L11 BLE 12x35mm)
+      // =====================================================================
+      const btPrinterState = {
+        device: null,
+        server: null,
+        txChar: null,
+        rxChar: null,
+        cxChar: null,
+        credits: 4,
+        printing: false
+      };
+
+      const updateBtPrinterUI = () => {
+        const connected = Boolean(btPrinterState.device?.gatt?.connected && btPrinterState.txChar);
+        const label = connected ? `BT: ${btPrinterState.device.name || 'Connected'}` : 'Connect BT Printer';
+        document.querySelectorAll('.bt-printer-status-label').forEach((el) => {
+          el.textContent = label;
+        });
+        const isSingleThermal = document.getElementById('single-qr-cols-select')?.value === 'thermal-12x35';
+        const isBatchThermal = document.getElementById('batch-qr-cols-select')?.value === 'thermal-12x35';
+        const btSingleBtn = document.getElementById('btn-bt-print-single');
+        const btBatchBtn = document.getElementById('btn-bt-print-batch');
+        if (btSingleBtn) btSingleBtn.classList.toggle('hidden', !connected && !isSingleThermal);
+        if (btBatchBtn) btBatchBtn.classList.toggle('hidden', !connected && !isBatchThermal);
+      };
+
+      const connectBtThermalPrinter = async () => {
+        if (!navigator.bluetooth) {
+          showToast('Web Bluetooth requires desktop/Android Chrome, Edge, or Opera over HTTPS.', 'warn');
+          return false;
+        }
+        try {
+          const PRIMARY_SVC = '0000ff00-0000-1000-8000-00805f9b34fb';
+          const ALT_SVC = '49535343-fe7d-4ae5-8fa9-9fafd205e455';
+          const FFE0_SVC = '0000ffe0-0000-1000-8000-00805f9b34fb';
+          const F18F0_SVC = '000018f0-0000-1000-8000-00805f9b34fb';
+
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: [PRIMARY_SVC, ALT_SVC, FFE0_SVC, F18F0_SVC]
+          });
+          const server = await device.gatt.connect();
+
+          let service = null;
+          let txUuid = '0000ff02-0000-1000-8000-00805f9b34fb';
+          let rxUuid = '0000ff01-0000-1000-8000-00805f9b34fb';
+          let cxUuid = '0000ff03-0000-1000-8000-00805f9b34fb';
+
+          try {
+            service = await server.getPrimaryService(PRIMARY_SVC);
+          } catch (e1) {
+            try {
+              service = await server.getPrimaryService(ALT_SVC);
+              txUuid = '49535343-8841-43f4-a8d4-ecbe34729bb3';
+              rxUuid = '49535343-1e4d-4bd9-ba61-23c647249616';
+              cxUuid = null;
+            } catch (e2) {
+              try {
+                service = await server.getPrimaryService(F18F0_SVC);
+                txUuid = '00002af1-0000-1000-8000-00805f9b34fb';
+                rxUuid = '00002af0-0000-1000-8000-00805f9b34fb';
+                cxUuid = null;
+              } catch (e3) {
+                service = await server.getPrimaryService(FFE0_SVC);
+                txUuid = '0000ffe1-0000-1000-8000-00805f9b34fb';
+                rxUuid = null;
+                cxUuid = null;
+              }
+            }
+          }
+
+          const txChar = await service.getCharacteristic(txUuid);
+          let rxChar = null;
+          let cxChar = null;
+          if (rxUuid) {
+            try {
+              rxChar = await service.getCharacteristic(rxUuid);
+              await rxChar.startNotifications();
+            } catch (e) {}
+          }
+          if (cxUuid) {
+            try {
+              cxChar = await service.getCharacteristic(cxUuid);
+              await cxChar.startNotifications();
+              cxChar.addEventListener('characteristicvaluechanged', (ev) => {
+                const v = ev.target.value;
+                if (v && v.byteLength >= 2 && v.getUint8(0) === 0x01) {
+                  btPrinterState.credits += v.getUint8(1);
+                }
+              });
+            } catch (e) {}
+          }
+
+          btPrinterState.device = device;
+          btPrinterState.server = server;
+          btPrinterState.txChar = txChar;
+          btPrinterState.rxChar = rxChar;
+          btPrinterState.cxChar = cxChar;
+          btPrinterState.credits = 4;
+
+          device.addEventListener('gattserverdisconnected', () => {
+            btPrinterState.txChar = null;
+            updateBtPrinterUI();
+          });
+
+          updateBtPrinterUI();
+          showToast(`Connected to Bluetooth printer: ${device.name || 'Flash Mini'}!`, 'success');
+          return true;
+        } catch (err) {
+          if (err.name !== 'NotFoundError') {
+            showToast(`Bluetooth connection failed: ${err.message}`, 'error');
+          }
+          return false;
+        }
+      };
+
+      const btWriteBytes = async (bytes) => {
+        const tx = btPrinterState.txChar;
+        if (!tx) throw new Error('Bluetooth printer not connected');
+        const chunkSize = 90;
+        for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+          const chunk = bytes.slice(offset, offset + chunkSize);
+          if (btPrinterState.cxChar) {
+            let waited = 0;
+            while (btPrinterState.credits <= 0 && waited < 1000) {
+              await new Promise((r) => setTimeout(r, 20));
+              waited += 20;
+            }
+            if (btPrinterState.credits <= 0) btPrinterState.credits = 1;
+            btPrinterState.credits = Math.max(0, btPrinterState.credits - 1);
+          }
+          if (typeof tx.writeValueWithoutResponse === 'function') {
+            await tx.writeValueWithoutResponse(chunk);
+          } else {
+            await tx.writeValue(chunk);
+          }
+          await new Promise((r) => setTimeout(r, 30));
+        }
+      };
+
+      const build12x35Rotated1bpp = async (build) => {
+        // Generate crisp 512x512 QR offscreen, draw onto 280x96 (35mm x 12mm @ 203 DPI), then rotate 90 deg to 96x280
+        const tempHost = document.createElement('div');
+        const baseUrl = window.location.href.split('?')[0];
+        const deepLink = `${baseUrl}?build=${encodeURIComponent(build.id)}`;
+        new QRCode(tempHost, {
+          text: deepLink,
+          width: 512,
+          height: 512,
+          colorDark: '#000000',
+          colorLight: '#ffffff'
+        });
+        const qrCanvas = tempHost.querySelector('canvas');
+
+        const horiz = document.createElement('canvas');
+        horiz.width = 280; // 35mm @ 8 dots/mm
+        horiz.height = 96; // 12mm @ 8 dots/mm
+        const hctx = horiz.getContext('2d');
+        hctx.imageSmoothingEnabled = false;
+        hctx.fillStyle = '#ffffff';
+        hctx.fillRect(0, 0, horiz.width, horiz.height);
+        if (qrCanvas) {
+          hctx.drawImage(qrCanvas, 6, 8, 80, 80);
+        }
+        hctx.fillStyle = '#000000';
+        hctx.font = 'bold 17px monospace';
+        hctx.fillText(String(build.id || '').slice(0, 16), 94, 32);
+        hctx.font = 'bold 13px monospace';
+        hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), 94, 56);
+        hctx.font = '12px sans-serif';
+        hctx.fillText(String(build.name || build.id || '').slice(0, 22), 94, 78);
+
+        // Rotate 90 deg clockwise -> 96 px wide (12 bytes/row) x 280 px tall
+        const rot = document.createElement('canvas');
+        rot.width = 96;
+        rot.height = 280;
+        const rctx = rot.getContext('2d');
+        rctx.fillStyle = '#ffffff';
+        rctx.fillRect(0, 0, rot.width, rot.height);
+        rctx.translate(rot.width, 0);
+        rctx.rotate(Math.PI / 2);
+        rctx.drawImage(horiz, 0, 0);
+
+        const imgData = rctx.getImageData(0, 0, 96, 280).data;
+        const bytesPerRow = 12; // 96 / 8
+        const bitmap = new Uint8Array(bytesPerRow * 280);
+        for (let y = 0; y < 280; y++) {
+          for (let bx = 0; bx < bytesPerRow; bx++) {
+            let b = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              const x = bx * 8 + bit;
+              const idx = (y * 96 + x) * 4;
+              const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+              if (lum < 128) {
+                b |= (0x80 >> bit);
+              }
+            }
+            bitmap[y * bytesPerRow + bx] = b;
+          }
+        }
+        return { widthBytes: bytesPerRow, height: 280, bitmap };
+      };
+
+      const printBuildsViaBluetooth = async (buildsList) => {
+        if (!buildsList || buildsList.length === 0) return;
+        if (!btPrinterState.device?.gatt?.connected || !btPrinterState.txChar) {
+          const ok = await connectBtThermalPrinter();
+          if (!ok) return;
+        }
+        if (btPrinterState.printing) return;
+        btPrinterState.printing = true;
+        try {
+          showToast(`Printing ${buildsList.length} label(s) to Bluetooth printer...`, 'info');
+          for (let i = 0; i < buildsList.length; i++) {
+            const { widthBytes, height, bitmap } = await build12x35Rotated1bpp(buildsList[i]);
+            // L11 Binary Protocol sequence:
+            // 1. Wakeup (15 zero bytes)
+            await btWriteBytes(new Uint8Array(15));
+            // 2. Enable printer: 10 FF F1 02
+            await btWriteBytes(new Uint8Array([0x10, 0xFF, 0xF1, 0x02]));
+            // 3. GS v 0 bitmap header + raw 1bpp data
+            const header = new Uint8Array([
+              0x1D, 0x76, 0x30, 0x00,
+              widthBytes & 0xFF, (widthBytes >> 8) & 0xFF,
+              height & 0xFF, (height >> 8) & 0xFF
+            ]);
+            const payload = new Uint8Array(header.length + bitmap.length);
+            payload.set(header, 0);
+            payload.set(bitmap, header.length);
+            await btWriteBytes(payload);
+            // 4. Advance to next label gap: 1D 0C
+            await btWriteBytes(new Uint8Array([0x1D, 0x0C]));
+            // 5. Stop print job: 10 FF F1 45
+            await btWriteBytes(new Uint8Array([0x10, 0xFF, 0xF1, 0x45]));
+            await new Promise((r) => setTimeout(r, 350));
+          }
+          showToast(`Sent ${buildsList.length} label(s) to Flash Mini!`, 'success');
+        } catch (err) {
+          showToast(`Bluetooth print error: ${err.message}`, 'error');
+        } finally {
+          btPrinterState.printing = false;
+        }
+      };
+
+      document.getElementById('btn-bt-connect-single').addEventListener('click', connectBtThermalPrinter);
+      document.getElementById('btn-bt-connect-batch').addEventListener('click', connectBtThermalPrinter);
+
+      document.getElementById('btn-bt-print-single').addEventListener('click', async () => {
+        const build = getSelectedBuild();
+        if (!build) return;
+        const copies = Math.min(64, Math.max(1, parseInt(document.getElementById('single-qr-copies-input')?.value || '1', 10) || 1));
+        const list = Array.from({ length: copies }, () => build);
+        await printBuildsViaBluetooth(list);
+      });
+
+      document.getElementById('btn-bt-print-batch').addEventListener('click', async () => {
+        if (!currentBatchQrBoards || currentBatchQrBoards.length === 0) return;
+        const copiesPerId = Math.min(64, Math.max(1, parseInt(document.getElementById('batch-qr-copies-input')?.value || '1', 10) || 1));
+        const expanded = [];
+        currentBatchQrBoards.forEach((b) => {
+          for (let c = 0; c < copiesPerId; c++) expanded.push(b);
+        });
+        await printBuildsViaBluetooth(expanded);
+      });
+
       document.getElementById('btn-print-qr').addEventListener('click', () => {
-        const cols = parseInt(document.getElementById('single-qr-cols-select')?.value || '1', 10) || 1;
+        const cols = document.getElementById('single-qr-cols-select')?.value || '1';
         setActivePrintTarget('qr-print-area', cols);
         window.print();
       });
