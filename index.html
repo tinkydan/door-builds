@@ -5524,35 +5524,36 @@
         });
         const qrCanvas = tempHost.querySelector('canvas');
 
+        const labelLenPx = 320; // 64px gap-head offset + ~256px printable sticker length
         const horiz = document.createElement('canvas');
-        horiz.width = 280; // 35mm @ 8 dots/mm
+        horiz.width = labelLenPx;
         horiz.height = 96; // 12mm @ 8 dots/mm
         const hctx = horiz.getContext('2d');
         hctx.imageSmoothingEnabled = false;
         hctx.fillStyle = '#ffffff';
         hctx.fillRect(0, 0, horiz.width, horiz.height);
 
-        // 56px (7mm) top clearance clears the gap-sensor-to-head offset; 84x84 px (10.5mm) QR fits cleanly inside 12mm
-        const qrPx = 84;
-        const startX = 56 + offX;
+        // 64px (8mm) top clearance + 88x88 px (11mm) QR + compact bold text
+        const qrPx = 88;
+        const startX = 64 + offX;
         const qrY = Math.round((horiz.height - qrPx) / 2) + offY;
-        const textX = startX + qrPx + 8;
+        const textX = startX + qrPx + 6;
 
         if (qrCanvas) {
           hctx.drawImage(qrCanvas, startX, qrY, qrPx, qrPx);
         }
         hctx.fillStyle = '#000000';
-        hctx.font = 'bold 15px monospace';
-        hctx.fillText(String(build.id || '').slice(0, 15), textX, qrY + 22);
-        hctx.font = 'bold 12px monospace';
-        hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), textX, qrY + 46);
-        hctx.font = 'bold 13px Arial, sans-serif';
-        hctx.fillText(String(build.name || build.id || '').slice(0, 19), textX, qrY + 70);
+        hctx.font = 'bold 14px monospace';
+        hctx.fillText(String(build.id || '').slice(0, 18), textX, qrY + 24);
+        hctx.font = 'bold 11px monospace';
+        hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), textX, qrY + 47);
+        hctx.font = 'bold 11px Arial, sans-serif';
+        hctx.fillText(String(build.name || build.id || '').slice(0, 24), textX, qrY + 70);
 
-        // Rotate 90 deg (or 270 deg if Flip 180° is checked) -> 96 px wide (12 bytes/row) x 280 px tall
+        // Rotate 90 deg (or 270 deg if Flip 180° is checked) -> 96 px wide (12 bytes/row) x labelLenPx tall
         const rot = document.createElement('canvas');
         rot.width = 96;
-        rot.height = 280;
+        rot.height = labelLenPx;
         const rctx = rot.getContext('2d');
         rctx.fillStyle = '#ffffff';
         rctx.fillRect(0, 0, rot.width, rot.height);
@@ -5565,10 +5566,10 @@
         }
         rctx.drawImage(horiz, 0, 0);
 
-        const imgData = rctx.getImageData(0, 0, 96, 280).data;
+        const imgData = rctx.getImageData(0, 0, 96, labelLenPx).data;
         const bytesPerRow = 12; // 96 / 8
-        const bitmap = new Uint8Array(bytesPerRow * 280);
-        for (let y = 0; y < 280; y++) {
+        const bitmap = new Uint8Array(bytesPerRow * labelLenPx);
+        for (let y = 0; y < labelLenPx; y++) {
           for (let bx = 0; bx < bytesPerRow; bx++) {
             let b = 0;
             for (let bit = 0; bit < 8; bit++) {
@@ -5582,7 +5583,7 @@
             bitmap[y * bytesPerRow + bx] = b;
           }
         }
-        return { widthBytes: bytesPerRow, height: 280, bitmap };
+        return { widthBytes: bytesPerRow, height: labelLenPx, bitmap };
       };
 
       const printBuildsViaBluetooth = async (buildsList) => {
