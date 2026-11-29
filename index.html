@@ -5532,22 +5532,22 @@
         hctx.fillStyle = '#ffffff';
         hctx.fillRect(0, 0, horiz.width, horiz.height);
 
-        // Fill 11mm (88x88 px) of the 12mm (96px) head height with 4px top/bottom quiet zone
+        // Fill 11mm (88x88 px) of 12mm height with 32px (4mm) top clearance so QR never clips into the gap
         const qrPx = 88;
-        const startX = 10 + offX;
+        const startX = 32 + offX;
         const qrY = Math.round((horiz.height - qrPx) / 2) + offY;
-        const textX = startX + qrPx + 8;
+        const textX = startX + qrPx + 10;
 
         if (qrCanvas) {
           hctx.drawImage(qrCanvas, startX, qrY, qrPx, qrPx);
         }
         hctx.fillStyle = '#000000';
         hctx.font = 'bold 16px monospace';
-        hctx.fillText(String(build.id || '').slice(0, 16), textX, qrY + 24);
+        hctx.fillText(String(build.id || '').slice(0, 15), textX, qrY + 24);
         hctx.font = 'bold 12px monospace';
         hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), textX, qrY + 48);
-        hctx.font = '11px sans-serif';
-        hctx.fillText(String(build.name || build.id || '').slice(0, 21), textX, qrY + 70);
+        hctx.font = 'bold 12px sans-serif';
+        hctx.fillText(String(build.name || build.id || '').slice(0, 20), textX, qrY + 70);
 
         // Rotate 90 deg (or 270 deg if Flip 180° is checked) -> 96 px wide (12 bytes/row) x 280 px tall
         const rot = document.createElement('canvas');
@@ -5598,14 +5598,11 @@
           for (let i = 0; i < buildsList.length; i++) {
             const { widthBytes, height, bitmap } = await build12x35Rotated1bpp(buildsList[i]);
             // L11 Binary Protocol sequence:
-            // 1. Wakeup (15 zero bytes)
+            // 1. Set dark print density (1F 70 02 03) + Wakeup (15 zero bytes)
+            await btWriteBytes(new Uint8Array([0x1F, 0x70, 0x02, 0x03]));
             await btWriteBytes(new Uint8Array(15));
-            // 2. Enable printer: 10 FF F1 02 + position to label gap start (1D 0C) on first label
+            // 2. Enable printer: 10 FF F1 02
             await btWriteBytes(new Uint8Array([0x10, 0xFF, 0xF1, 0x02]));
-            if (i === 0) {
-              await btWriteBytes(new Uint8Array([0x1D, 0x0C]));
-              await new Promise((r) => setTimeout(r, 150));
-            }
             // 3. GS v 0 bitmap header + raw 1bpp data
             const header = new Uint8Array([
               0x1D, 0x76, 0x30, 0x00,
