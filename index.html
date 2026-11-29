@@ -93,7 +93,7 @@
     .thermal-12x35-card {
       width: 35mm;
       height: 12mm;
-      padding: 0.8mm 1.2mm;
+      padding: 0.5mm 1mm;
       box-sizing: border-box;
       display: flex;
       flex-direction: row;
@@ -1253,6 +1253,29 @@
           <div id="single-qr-grid" class="grid grid-cols-1 gap-4">
             <!-- Dynamically populated with 1..N QR cards at 1..8 per row -->
           </div>
+        </div>
+      </div>
+
+      <!-- Thermal 12x35mm Gap & Centering Controls (shown when Thermal 12x35mm is active) -->
+      <div id="bt-thermal-align-bar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-blue-500/30 rounded-xl px-3 py-2 text-[11px] shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-blue-300"><i class="fa-solid fa-crosshairs mr-1"></i>12×35mm Gap Align:</span>
+          <label class="flex items-center gap-1 text-slate-300">
+            <span>Length X:</span>
+            <input id="bt-offset-x" type="number" min="-60" max="60" value="0" class="w-14 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-center text-cyan-300" title="Shift along 35mm length in dots (8 dots = 1mm)" />
+          </label>
+          <label class="flex items-center gap-1 text-slate-300">
+            <span>Width Y:</span>
+            <input id="bt-offset-y" type="number" min="-24" max="24" value="0" class="w-14 px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-center text-cyan-300" title="Shift across 12mm width in dots (8 dots = 1mm)" />
+          </label>
+          <label class="inline-flex items-center gap-1 text-slate-300 cursor-pointer">
+            <input id="bt-flip-180" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-blue-500" />
+            <span>Flip 180°</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-bt-learn-gap" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 font-mono" title="Calibrate gap sensor (10 FF 03)">Calibrate Gap</button>
+          <button id="btn-bt-feed-gap" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-mono" title="Advance to next label gap (1D 0C)">Next Gap</button>
         </div>
       </div>
 
@@ -4777,7 +4800,7 @@
             cols: 'thermal-12x35',
             isThermal: true,
             colClass: 'flex flex-col items-center gap-2',
-            qrSize: 38,
+            qrSize: 42,
             isCompact: true,
             isUltraCompact: true,
             cardPadClass: '',
@@ -4862,7 +4885,7 @@
         if (specs.isThermal) {
           return `
             <div class="qr-batch-card thermal-12x35-card shadow-sm">
-              <div id="${canvasId}" style="width:10mm;height:10mm;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;"></div>
+              <div id="${canvasId}" style="width:11mm;height:11mm;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;"></div>
               <div style="min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.15;text-align:left;overflow:hidden;">
                 <div class="font-mono font-bold text-black truncate" style="font-size:7.5pt;letter-spacing:-0.02em;">${escapeHtml(b.id)}</div>
                 <div class="font-mono font-semibold text-black truncate" style="font-size:5.8pt;">${escapeHtml(b.macAddress || 'NO MAC')}</div>
@@ -5230,6 +5253,8 @@
         if (dlThermalBtn) dlThermalBtn.classList.toggle('hidden', !isThermal);
         const btSingleBtn = document.getElementById('btn-bt-print-single');
         if (btSingleBtn) btSingleBtn.classList.toggle('hidden', !isThermal && !btPrinterState.txChar);
+        const alignBar = document.getElementById('bt-thermal-align-bar');
+        if (alignBar) alignBar.classList.toggle('hidden', !isThermal);
 
         if (dialog) {
           dialog.className = !isThermal && cols >= 4
@@ -5325,14 +5350,14 @@
         ctx.imageSmoothingEnabled = false;
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(qrImg, 10, 11, 120, 120);
+        ctx.drawImage(qrImg, 10, 6, 130, 130);
         ctx.fillStyle = '#000000';
         ctx.font = 'bold 26px "JetBrains Mono", monospace';
-        ctx.fillText(String(build.id || '').slice(0, 16), 144, 48);
+        ctx.fillText(String(build.id || '').slice(0, 16), 152, 46);
         ctx.font = 'bold 20px "JetBrains Mono", monospace';
-        ctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), 144, 82);
+        ctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), 152, 82);
         ctx.font = '18px "Inter", sans-serif';
-        ctx.fillText(String(build.name || build.id || '').slice(0, 22), 144, 114);
+        ctx.fillText(String(build.name || build.id || '').slice(0, 22), 152, 116);
         const a = document.createElement('a');
         a.href = c.toDataURL('image/png');
         a.download = `${build.id}_12x35mm.png`;
@@ -5482,7 +5507,11 @@
       };
 
       const build12x35Rotated1bpp = async (build) => {
-        // Generate crisp 512x512 QR offscreen, draw onto 280x96 (35mm x 12mm @ 203 DPI), then rotate 90 deg to 96x280
+        const offX = parseInt(document.getElementById('bt-offset-x')?.value || '0', 10) || 0;
+        const offY = parseInt(document.getElementById('bt-offset-y')?.value || '0', 10) || 0;
+        const flip180 = Boolean(document.getElementById('bt-flip-180')?.checked);
+
+        // Generate crisp 512x512 QR offscreen, draw centered on 280x96 (35mm x 12mm @ 203 DPI) with safe gap margins
         const tempHost = document.createElement('div');
         const baseUrl = window.location.href.split('?')[0];
         const deepLink = `${baseUrl}?build=${encodeURIComponent(build.id)}`;
@@ -5502,26 +5531,38 @@
         hctx.imageSmoothingEnabled = false;
         hctx.fillStyle = '#ffffff';
         hctx.fillRect(0, 0, horiz.width, horiz.height);
+
+        // Fill 11mm (88x88 px) of the 12mm (96px) head height with 4px top/bottom quiet zone
+        const qrPx = 88;
+        const startX = 10 + offX;
+        const qrY = Math.round((horiz.height - qrPx) / 2) + offY;
+        const textX = startX + qrPx + 8;
+
         if (qrCanvas) {
-          hctx.drawImage(qrCanvas, 6, 8, 80, 80);
+          hctx.drawImage(qrCanvas, startX, qrY, qrPx, qrPx);
         }
         hctx.fillStyle = '#000000';
-        hctx.font = 'bold 17px monospace';
-        hctx.fillText(String(build.id || '').slice(0, 16), 94, 32);
-        hctx.font = 'bold 13px monospace';
-        hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), 94, 56);
-        hctx.font = '12px sans-serif';
-        hctx.fillText(String(build.name || build.id || '').slice(0, 22), 94, 78);
+        hctx.font = 'bold 16px monospace';
+        hctx.fillText(String(build.id || '').slice(0, 16), textX, qrY + 24);
+        hctx.font = 'bold 12px monospace';
+        hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), textX, qrY + 48);
+        hctx.font = '11px sans-serif';
+        hctx.fillText(String(build.name || build.id || '').slice(0, 21), textX, qrY + 70);
 
-        // Rotate 90 deg clockwise -> 96 px wide (12 bytes/row) x 280 px tall
+        // Rotate 90 deg (or 270 deg if Flip 180° is checked) -> 96 px wide (12 bytes/row) x 280 px tall
         const rot = document.createElement('canvas');
         rot.width = 96;
         rot.height = 280;
         const rctx = rot.getContext('2d');
         rctx.fillStyle = '#ffffff';
         rctx.fillRect(0, 0, rot.width, rot.height);
-        rctx.translate(rot.width, 0);
-        rctx.rotate(Math.PI / 2);
+        if (flip180) {
+          rctx.translate(0, rot.height);
+          rctx.rotate(-Math.PI / 2);
+        } else {
+          rctx.translate(rot.width, 0);
+          rctx.rotate(Math.PI / 2);
+        }
         rctx.drawImage(horiz, 0, 0);
 
         const imgData = rctx.getImageData(0, 0, 96, 280).data;
@@ -5559,8 +5600,12 @@
             // L11 Binary Protocol sequence:
             // 1. Wakeup (15 zero bytes)
             await btWriteBytes(new Uint8Array(15));
-            // 2. Enable printer: 10 FF F1 02
+            // 2. Enable printer: 10 FF F1 02 + position to label gap start (1D 0C) on first label
             await btWriteBytes(new Uint8Array([0x10, 0xFF, 0xF1, 0x02]));
+            if (i === 0) {
+              await btWriteBytes(new Uint8Array([0x1D, 0x0C]));
+              await new Promise((r) => setTimeout(r, 150));
+            }
             // 3. GS v 0 bitmap header + raw 1bpp data
             const header = new Uint8Array([
               0x1D, 0x76, 0x30, 0x00,
@@ -5584,6 +5629,34 @@
           btPrinterState.printing = false;
         }
       };
+
+      document.getElementById('btn-bt-learn-gap').addEventListener('click', async () => {
+        if (!btPrinterState.device?.gatt?.connected || !btPrinterState.txChar) {
+          const ok = await connectBtThermalPrinter();
+          if (!ok) return;
+        }
+        try {
+          await btWriteBytes(new Uint8Array(15));
+          await btWriteBytes(new Uint8Array([0x10, 0xFF, 0x03]));
+          showToast('Sent gap sensor calibration (10 FF 03)!', 'success');
+        } catch (err) {
+          showToast(`Gap calibration failed: ${err.message}`, 'error');
+        }
+      });
+
+      document.getElementById('btn-bt-feed-gap').addEventListener('click', async () => {
+        if (!btPrinterState.device?.gatt?.connected || !btPrinterState.txChar) {
+          const ok = await connectBtThermalPrinter();
+          if (!ok) return;
+        }
+        try {
+          await btWriteBytes(new Uint8Array(15));
+          await btWriteBytes(new Uint8Array([0x1D, 0x0C]));
+          showToast('Advanced to next label gap.', 'info');
+        } catch (err) {
+          showToast(`Feed gap failed: ${err.message}`, 'error');
+        }
+      });
 
       document.getElementById('btn-bt-connect-single').addEventListener('click', connectBtThermalPrinter);
       document.getElementById('btn-bt-connect-batch').addEventListener('click', connectBtThermalPrinter);
