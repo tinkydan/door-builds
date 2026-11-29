@@ -5532,22 +5532,22 @@
         hctx.fillStyle = '#ffffff';
         hctx.fillRect(0, 0, horiz.width, horiz.height);
 
-        // Fill 11mm (88x88 px) of 12mm height with 32px (4mm) top clearance so QR never clips into the gap
-        const qrPx = 88;
-        const startX = 32 + offX;
+        // 56px (7mm) top clearance clears the gap-sensor-to-head offset; 84x84 px (10.5mm) QR fits cleanly inside 12mm
+        const qrPx = 84;
+        const startX = 56 + offX;
         const qrY = Math.round((horiz.height - qrPx) / 2) + offY;
-        const textX = startX + qrPx + 10;
+        const textX = startX + qrPx + 8;
 
         if (qrCanvas) {
           hctx.drawImage(qrCanvas, startX, qrY, qrPx, qrPx);
         }
         hctx.fillStyle = '#000000';
-        hctx.font = 'bold 16px monospace';
-        hctx.fillText(String(build.id || '').slice(0, 15), textX, qrY + 24);
+        hctx.font = 'bold 15px monospace';
+        hctx.fillText(String(build.id || '').slice(0, 15), textX, qrY + 22);
         hctx.font = 'bold 12px monospace';
-        hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), textX, qrY + 48);
-        hctx.font = 'bold 12px sans-serif';
-        hctx.fillText(String(build.name || build.id || '').slice(0, 20), textX, qrY + 70);
+        hctx.fillText(String(build.macAddress || 'NO MAC').slice(0, 18), textX, qrY + 46);
+        hctx.font = 'bold 13px Arial, sans-serif';
+        hctx.fillText(String(build.name || build.id || '').slice(0, 19), textX, qrY + 70);
 
         // Rotate 90 deg (or 270 deg if Flip 180° is checked) -> 96 px wide (12 bytes/row) x 280 px tall
         const rot = document.createElement('canvas');
@@ -5575,7 +5575,7 @@
               const x = bx * 8 + bit;
               const idx = (y * 96 + x) * 4;
               const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-              if (lum < 128) {
+              if (lum < 185) {
                 b |= (0x80 >> bit);
               }
             }
