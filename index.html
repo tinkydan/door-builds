@@ -5524,7 +5524,7 @@
         });
         const qrCanvas = tempHost.querySelector('canvas');
 
-        const labelLenPx = 320; // 64px gap-head offset + ~256px printable sticker length
+        const labelLenPx = 328; // 70px gap-head offset + ~258px printable sticker length
         const horiz = document.createElement('canvas');
         horiz.width = labelLenPx;
         horiz.height = 96; // 12mm @ 8 dots/mm
@@ -5533,9 +5533,9 @@
         hctx.fillStyle = '#ffffff';
         hctx.fillRect(0, 0, horiz.width, horiz.height);
 
-        // 64px (8mm) top clearance + 88x88 px (11mm) QR + compact bold text
+        // 70px (8.75mm) top clearance + 88x88 px (11mm) QR + compact bold text
         const qrPx = 88;
-        const startX = 64 + offX;
+        const startX = 70 + offX;
         const qrY = Math.round((horiz.height - qrPx) / 2) + offY;
         const textX = startX + qrPx + 6;
 
